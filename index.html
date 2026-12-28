@@ -3,27 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eboo Laundry — Smart Garment Care &amp; 3D Experience</title>
+  <title>Eboo Laundry — Realistic 3D Garment Care Showcase</title>
   <meta name="description" content="Eboo Laundry brings total transparency: ₹10 per cloth Washing, Iron & Dry Cleaning, ₹20 All-in-One Premium Trio, Tag & Tie photo verification, and OTP-secured doorstep delivery." />
   <style>
     :root {
-      --bg-dark: #020617;
+      --bg-dark: #06142e;
       --ink: #f8fafc;
       --brand-light: #bae6fd;
       --brand: #38bdf8;
       --brand-mid: #2563eb;
       --brand-deep: #1e3a8a;
-      --glass-alpha: 0.24;
-      --sheet-r: 186;
-      --sheet-g: 230;
-      --sheet-b: 253;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
-      background: #020617;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0c244d;
       color: #f8fafc;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
@@ -34,13 +30,13 @@
     .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
     /* =====================================================================
-       FIXED FULL-SCREEN 3D WASHING MACHINE BACKGROUND LAYER
+       FIXED FULL-SCREEN TRUE 3D THREE.JS WASHING MACHINE & CLOUDS STAGE
        ===================================================================== */
     .wash-stage-fixed {
       position: fixed;
       inset: 0;
       z-index: 0;
-      background: radial-gradient(circle at 50% 42%, #0c4a6e 0%, #091326 62%, #020617 100%);
+      background: linear-gradient(180deg, #1d4ed8 0%, #3b82f6 45%, #dbeafe 100%);
       overflow: hidden;
     }
     #washCinema3D {
@@ -49,7 +45,7 @@
       height: 100%;
     }
 
-    /* Clean Minimal Top Brand Mark Only — Zero buttons or clutter */
+    /* Clean Minimal Brand Mark Only */
     .brand-mark-float {
       position: fixed;
       top: 16px;
@@ -60,10 +56,10 @@
       gap: 9px;
       padding: 7px 14px 7px 8px;
       border-radius: 999px;
-      background: rgba(9, 19, 38, 0.45);
+      background: rgba(9, 19, 38, 0.48);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(147, 197, 253, 0.25);
+      border: 1px solid rgba(191, 219, 254, 0.35);
       color: #ffffff;
       font-weight: 800;
       font-size: 0.96rem;
@@ -95,66 +91,32 @@
       z-index: 15;
     }
 
-    /* Full-screen during inside-drum animation; smoothly shrinks as door shuts
-       so the bottom translucent blue glass details sheet automatically rises up! */
+    /* Full viewport during inside-drum fly-out; smoothly recedes when door shuts
+       so the bottom translucent light-blue glass tab rises automatically below the washer! */
     .hero-window {
-      min-height: 98dvh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: center;
-      padding: 64px 20px 18px;
+      min-height: 100dvh;
       pointer-events: none;
-      transition: min-height 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: min-height 1.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .hero-window.receded {
-      min-height: 46dvh;
-    }
-    .scroll-cue {
-      pointer-events: auto;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 22px;
-      border-radius: 999px;
-      background: rgba(37, 99, 235, 0.36);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(191, 219, 254, 0.52);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.84rem;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      box-shadow: 0 14px 32px -10px rgba(2, 132, 199, 0.7);
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: bounceCue 2.4s ease-in-out infinite;
-    }
-    .scroll-cue.visible { opacity: 1; transform: translateY(0); }
-    @keyframes bounceCue {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      min-height: 54dvh;
     }
 
-    /* The Translucent Light-Blue Glass Tab that rises OVER the washing machine
-       and dynamically darkens as the user scrolls deeper! */
+    /* Translucent Light-Blue Glass Tab that rises OVER the lower scene
+       and smoothly darkens as you scroll down! */
     .glass-sheet {
       position: relative;
       border-top-left-radius: 34px;
       border-top-right-radius: 34px;
-      border-top: 2px solid rgba(191, 219, 254, 0.55);
-      /* Dynamic backdrop controlled smoothly by JS --sheet-bg */
-      background: var(--sheet-bg, linear-gradient(180deg, rgba(147, 197, 253, 0.24) 0%, rgba(30, 58, 138, 0.62) 45%, rgba(9, 19, 38, 0.90) 100%));
+      border-top: 2px solid rgba(255, 255, 255, 0.55);
+      background: var(--sheet-bg, linear-gradient(180deg, rgba(186, 230, 253, 0.28) 0%, rgba(30, 58, 138, 0.62) 45%, rgba(9, 19, 38, 0.90) 100%));
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 -24px 60px -12px rgba(2, 132, 199, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-      padding: 22px 0 60px;
+      box-shadow: 0 -22px 56px -14px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      padding: 20px 0 60px;
       opacity: 0;
-      transform: translateY(90px);
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(110px);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .glass-sheet.risen {
       opacity: 1;
@@ -164,21 +126,21 @@
       width: 64px;
       height: 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.55);
-      margin: 0 auto 24px;
-      box-shadow: 0 0 14px rgba(186, 230, 253, 0.7);
+      background: rgba(255, 255, 255, 0.68);
+      margin: 0 auto 22px;
+      box-shadow: 0 0 14px rgba(186, 230, 253, 0.8);
     }
 
-    /* Brand Header inside Rising Glass Tab */
+    /* Brand Hero Header inside Rising Glass Tab */
     .brand-rise-head {
       text-align: center;
-      max-width: 780px;
-      margin: 0 auto 44px;
-      padding: 26px 22px;
+      max-width: 820px;
+      margin: 0 auto 42px;
+      padding: 28px 22px;
       border-radius: 26px;
-      background: rgba(15, 23, 42, 0.42);
-      border: 1px solid rgba(191, 219, 254, 0.36);
-      box-shadow: 0 18px 42px -18px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.46);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 18px 42px -18px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
     .pill-blue {
       display: inline-flex;
@@ -187,7 +149,7 @@
       padding: 6px 15px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.22);
-      border: 1px solid rgba(186, 230, 253, 0.48);
+      border: 1px solid rgba(186, 230, 253, 0.5);
       color: #e0f2fe;
       font-weight: 800;
       font-size: 0.78rem;
@@ -196,16 +158,15 @@
       margin-bottom: 14px;
     }
     .brand-rise-head h1 {
-      font-size: clamp(2rem, 4.2vw, 3.1rem);
-      line-height: 1.14;
+      font-size: clamp(1.95rem, 4vw, 3rem);
+      line-height: 1.15;
       letter-spacing: -0.03em;
       margin-bottom: 12px;
       color: #ffffff;
-      text-shadow: 0 4px 20px rgba(2, 6, 23, 0.45);
     }
     .brand-rise-head h1 span { color: #7dd3fc; }
     .brand-rise-head p {
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       color: #e2e8f0;
       margin-bottom: 22px;
     }
@@ -215,11 +176,11 @@
       gap: 12px;
     }
     .stat-glass {
-      background: rgba(30, 58, 138, 0.44);
-      border: 1px solid rgba(191, 219, 254, 0.34);
+      background: rgba(30, 58, 138, 0.48);
+      border: 1px solid rgba(191, 219, 254, 0.35);
       border-radius: 16px;
       padding: 14px;
-      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       transition: transform 0.2s ease;
     }
     .stat-glass:hover { transform: translateY(-4px); border-color: #7dd3fc; }
@@ -227,7 +188,7 @@
     .stat-glass span { font-size: 0.82rem; color: #bae6fd; }
 
     /* Sections inside Sheet */
-    .sheet-sec { padding: 46px 0; }
+    .sheet-sec { padding: 44px 0; }
     .section-head {
       text-align: center;
       max-width: 680px;
@@ -308,12 +269,11 @@
 
     /* Translucent 3D Cards inside Sheet */
     .cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; perspective: 1100px; }
-    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
 
     .glass-card {
-      background: rgba(15, 23, 42, 0.56);
-      border: 1px solid rgba(147, 197, 253, 0.3);
+      background: rgba(15, 23, 42, 0.60);
+      border: 1px solid rgba(147, 197, 253, 0.32);
       border-radius: 22px;
       padding: 22px;
       color: #f8fafc;
@@ -327,11 +287,11 @@
     .glass-card:hover {
       transform: translateY(-7px);
       border-color: #7dd3fc;
-      background: rgba(15, 23, 42, 0.74);
+      background: rgba(15, 23, 42, 0.76);
     }
     .glass-card.featured {
       border: 2px solid #38bdf8;
-      background: linear-gradient(180deg, rgba(29, 78, 216, 0.56) 0%, rgba(15, 23, 42, 0.78) 100%);
+      background: linear-gradient(180deg, rgba(29, 78, 216, 0.58) 0%, rgba(15, 23, 42, 0.8) 100%);
     }
     .tag-popular {
       position: absolute;
@@ -396,7 +356,7 @@
       font-family: inherit;
     }
     .calc-summary {
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.74);
       border: 1px solid rgba(125, 211, 252, 0.3);
       border-radius: 16px;
       padding: 16px;
@@ -490,9 +450,9 @@
     .reveal.in-view { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 960px) {
-      .cards-4, .cards-3, .split-2, .stats-3 { grid-template-columns: 1fr; }
-      .hero-window { min-height: 94dvh; }
-      .hero-window.receded { min-height: 44dvh; }
+      .cards-4, .split-2, .stats-3 { grid-template-columns: 1fr; }
+      .hero-window { min-height: 100dvh; }
+      .hero-window.receded { min-height: 50dvh; }
     }
     @media (max-width: 640px) {
       .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(148px); }
@@ -505,12 +465,12 @@
 </head>
 <body>
 
-  <!-- FIXED FULL-SCREEN 3D WASHING MACHINE ANIMATION LAYER -->
+  <!-- FIXED FULL-SCREEN THREE.JS 3D REALISTIC WASHING MACHINE & WHITE CLOUDS STAGE -->
   <div class="wash-stage-fixed" aria-hidden="true">
     <canvas id="washCinema3D"></canvas>
   </div>
 
-  <!-- CLEAN MINIMAL BRAND MARK (Zero View-in-Hindi, Sound, or Replay buttons) -->
+  <!-- MINIMAL BRAND MARK ONLY -->
   <a href="#top" class="brand-mark-float" onclick="window.scrollTo({top:0,behavior:'smooth'})">
     <div class="logo-badge" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -522,47 +482,40 @@
 
   <!-- SCROLLING FOREGROUND LAYER -->
   <main id="top" class="scroll-layer">
-    <!-- Unobstructed Top Window for Full-Screen Inside-Drum Animation -->
-    <div class="hero-window" id="heroWindow">
-      <button type="button" class="scroll-cue" id="scrollCueBtn" onclick="scrollToDetails()">
-        <span data-i18n="scrollCueText">Explore Eboo Laundry Details ↓</span>
-      </button>
-    </div>
+    <div class="hero-window" id="heroWindow"></div>
 
-    <!-- RISING TRANSLUCENT LIGHT-BLUE GLASS SHEET (Darkens gradually as you scroll down) -->
+    <!-- RISING TRANSLUCENT LIGHT-BLUE GLASS DETAILS TAB (Darkens gradually as you scroll down) -->
     <div class="glass-sheet" id="glassSheet">
       <div class="sheet-handle" aria-hidden="true"></div>
 
       <div class="container">
-        <!-- Brand Hero Header rising above the spinning background drum -->
         <div class="brand-rise-head">
-          <div class="pill-blue" data-i18n="heroPill">Eboo Laundry • Coming Soon</div>
-          <h1 data-i18n="heroTitle">Eboo Laundry Brings <span>Total Transparency</span></h1>
-          <p data-i18n="heroLead">
-            From deep ocean-swirl washing inside our 3D drum to doorstep Tag &amp; Tie photo checks and 4-digit OTP delivery—every cloth is tracked with exact app pricing.
+          <div class="pill-blue">Eboo Laundry • Coming Soon</div>
+          <h1>Eboo Laundry Brings <span>Total Transparency</span></h1>
+          <p>
+            From deep ocean-swirl washing inside our stainless-steel drum to doorstep Tag &amp; Tie photo checks and 4-digit OTP delivery—every cloth is cared for with exact app pricing.
           </p>
           <div class="stats-3">
             <div class="stat-glass">
               <strong>₹10 / cloth</strong>
-              <span data-i18n="statStandard">Washing, Iron or Dry Clean</span>
+              <span>Washing, Iron or Dry Clean</span>
             </div>
             <div class="stat-glass">
               <strong>₹20 / cloth</strong>
-              <span data-i18n="statPremium">All-in-One Premium Trio</span>
+              <span>All-in-One Premium Trio</span>
             </div>
             <div class="stat-glass">
               <strong>Tag &amp; Tie</strong>
-              <span data-i18n="statSafe">Photo Proof + 4-Digit OTP</span>
+              <span>Photo Proof + 4-Digit OTP</span>
             </div>
           </div>
         </div>
 
-        <!-- 360 Rotating 3D Showcase -->
         <section class="sheet-sec" aria-label="360 Rotating Service Tiers">
           <div class="section-head">
             <div class="eyebrow">360° Interactive 3D Tiers</div>
-            <h2 data-i18n="orbitTitle">Spin Through Our App Pricing</h2>
-            <p data-i18n="orbitSub">Drag left or right to spin, or hover to pause on any service tier</p>
+            <h2>Spin Through Our App Pricing</h2>
+            <p>Drag left or right to spin, or hover to pause on any service tier</p>
           </div>
           <div class="orbit-viewport" id="orbitViewport">
             <div class="orbit-halo"></div>
@@ -587,122 +540,119 @@
           </div>
         </section>
 
-        <!-- Exact App Service Cards -->
         <section id="services" class="sheet-sec">
           <div class="section-head">
-            <div class="eyebrow" data-i18n="svcEyebrow">Washing &amp; Cleaning Details</div>
-            <h2 data-i18n="svcTitle">Simple Per-Cloth App Rates</h2>
-            <p data-i18n="svcDesc">Standard individual care at ₹10 per cloth, or complete All-in-One care at ₹20 per cloth.</p>
+            <div class="eyebrow">Washing &amp; Cleaning Details</div>
+            <h2>Simple Per-Cloth App Rates</h2>
+            <p>Standard individual care at ₹10 per cloth, or complete All-in-One care at ₹20 per cloth.</p>
           </div>
 
           <div class="cards-4">
             <article class="glass-card reveal">
               <div>
                 <div class="svc-icon">🧺</div>
-                <h3 data-i18n="s1t">Washing</h3>
-                <p data-i18n="s1d">Fresh deep wash using Surf &amp; fabric-safe detergent, gentle spin, and clean folding.</p>
+                <h3>Washing</h3>
+                <p>Fresh deep wash using Surf &amp; fabric-safe detergent, gentle spin, and clean folding.</p>
               </div>
-              <div class="price-row"><strong>₹10</strong><span data-i18n="perCloth">/ per cloth</span></div>
+              <div class="price-row"><strong>₹10</strong><span>/ per cloth</span></div>
             </article>
 
             <article class="glass-card reveal">
               <div>
                 <div class="svc-icon">💨</div>
-                <h3 data-i18n="s2t">Iron</h3>
-                <p data-i18n="s2d">Crisp steam pressing calibrated for cotton poplin, denim, linen shirts, and trousers.</p>
+                <h3>Iron</h3>
+                <p>Crisp steam pressing calibrated for cotton poplin, denim, linen shirts, and trousers.</p>
               </div>
-              <div class="price-row"><strong>₹10</strong><span data-i18n="perCloth">/ per cloth</span></div>
+              <div class="price-row"><strong>₹10</strong><span>/ per cloth</span></div>
             </article>
 
             <article class="glass-card reveal">
               <div>
                 <div class="svc-icon">✨</div>
-                <h3 data-i18n="s3t">Dry Cleaning</h3>
-                <p data-i18n="s3d">Solvent stain treatment and fabric-safe care for silk, woolens, velvet, and blazers.</p>
+                <h3>Dry Cleaning</h3>
+                <p>Solvent stain treatment and fabric-safe care for silk, woolens, velvet, and blazers.</p>
               </div>
-              <div class="price-row"><strong>₹10</strong><span data-i18n="perCloth">/ per cloth</span></div>
+              <div class="price-row"><strong>₹10</strong><span>/ per cloth</span></div>
             </article>
 
             <article class="glass-card featured reveal">
-              <span class="tag-popular" data-i18n="s4badge">All-in-One</span>
+              <span class="tag-popular">All-in-One</span>
               <div>
                 <div class="svc-icon">👑</div>
-                <h3 data-i18n="s4t">Premium (All-in-One)</h3>
-                <p data-i18n="s4d">Washing + Iron + Dry Cleaning together in one complete showroom-fresh package.</p>
+                <h3>Premium (All-in-One)</h3>
+                <p>Washing + Iron + Dry Cleaning together in one complete showroom-fresh package.</p>
               </div>
-              <div class="price-row"><strong>₹20</strong><span data-i18n="perCloth">/ per cloth</span></div>
+              <div class="price-row"><strong>₹20</strong><span>/ per cloth</span></div>
             </article>
           </div>
         </section>
 
-        <!-- Why Eboo Laundry & Delivery Flow -->
         <section id="delivery" class="sheet-sec">
           <div class="section-head">
-            <div class="eyebrow" data-i18n="delEyebrow">Doorstep Delivery &amp; Accountability</div>
-            <h2 data-i18n="delTitle">How Pickup, Washing &amp; Delivery Works</h2>
-            <p data-i18n="delDesc">Live GPS routing, physical Tag &amp; Tie photo proof, and 4-digit OTP doorstep handover.</p>
+            <div class="eyebrow">Doorstep Delivery &amp; Accountability</div>
+            <h2>How Pickup, Washing &amp; Delivery Works</h2>
+            <p>Live GPS routing, physical Tag &amp; Tie photo proof, and 4-digit OTP doorstep handover.</p>
           </div>
 
           <div class="cards-4">
             <div class="glass-card reveal">
               <div>
-                <span class="step-badge" data-i18n="d1b">Step 01 • Select</span>
-                <h3 data-i18n="d1t">Choose Service &amp; Fabrics</h3>
-                <p data-i18n="d1d">Select ₹10 care or ₹20 All-in-One, cloth count, and note stains or color-bleed risk.</p>
+                <span class="step-badge">Step 01 • Select</span>
+                <h3>Choose Service &amp; Fabrics</h3>
+                <p>Select ₹10 care or ₹20 All-in-One, cloth count, and note stains or color-bleed risk.</p>
               </div>
             </div>
             <div class="glass-card reveal">
               <div>
-                <span class="step-badge" data-i18n="d2b">Step 02 • GPS Rider</span>
-                <h3 data-i18n="d2t">Live Pickup Assignment</h3>
-                <p data-i18n="d2d">An active Eboo Rider accepts the pickup with live GPS synced to our Central Hub.</p>
+                <span class="step-badge">Step 02 • Tag &amp; Tie</span>
+                <h3>Photo Proof &amp; Confirm</h3>
+                <p>At your doorstep, the rider counts clothes, attaches Tag &amp; Tie labels, and sends a verification photo to you.</p>
               </div>
             </div>
             <div class="glass-card reveal">
               <div>
-                <span class="step-badge" data-i18n="d3b">Step 03 • Tag &amp; Tie</span>
-                <h3 data-i18n="d3t">Photo Proof &amp; Confirm</h3>
-                <p data-i18n="d3d">Rider counts clothes, attaches Tag &amp; Tie labels, and sends a verification photo to you.</p>
+                <span class="step-badge">Step 03 • Deep Wash</span>
+                <h3>Stainless Steel Care</h3>
+                <p>Sorted across 17+ fabrics inside our gentle stainless-steel drum with tailored detergent and steam finish.</p>
               </div>
             </div>
             <div class="glass-card reveal">
               <div>
-                <span class="step-badge" data-i18n="d4b">Step 04 • Drop OTP</span>
-                <h3 data-i18n="d4t">4-Digit OTP Handover</h3>
-                <p data-i18n="d4d">Clean clothes return to your door and complete handover only after your 4-digit OTP.</p>
+                <span class="step-badge">Step 04 • Drop OTP</span>
+                <h3>4-Digit OTP Handover</h3>
+                <p>Clean clothes return to your door and complete handover only after verifying your unique 4-digit OTP.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- App Calculator + 17+ Fabrics -->
         <section id="calculator" class="sheet-sec">
           <div class="split-2">
             <div class="glass-card reveal">
-              <h3 style="font-size:1.3rem;margin-bottom:6px;" data-i18n="calcTitle">App Price Breakdown Calculator</h3>
-              <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:16px;" data-i18n="calcSub">Simple per-cloth pricing: ₹10 for Washing / Iron / Dry Cleaning, or ₹20 for All-in-One Premium.</p>
+              <h3 style="font-size:1.3rem;margin-bottom:6px;">App Price Breakdown Calculator</h3>
+              <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:16px;">Simple per-cloth pricing: ₹10 for Washing / Iron / Dry Cleaning, or ₹20 for All-in-One Premium.</p>
 
               <div class="field">
-                <label for="svcSelect" data-i18n="lblSvc">Select Service Tier</label>
+                <label for="svcSelect">Select Service Tier</label>
                 <select id="svcSelect" onchange="recalc()">
                   <option value="10">Washing / Iron / Dry Cleaning (₹10 / cloth)</option>
                   <option value="20">All-in-One Premium Trio (₹20 / cloth)</option>
                 </select>
               </div>
               <div class="field">
-                <label for="clothInput" data-i18n="lblClothes">Number of Clothes</label>
+                <label for="clothInput">Number of Clothes</label>
                 <input id="clothInput" type="number" min="1" max="200" value="10" oninput="recalc()" />
               </div>
 
               <div class="calc-summary">
-                <div class="calc-line"><span data-i18n="sumWash">Per-Cloth Rate</span><strong id="outRate">₹10 / cloth</strong></div>
-                <div class="calc-total"><span data-i18n="sumTot">Total Washing Estimate</span><span id="outTotal">₹100</span></div>
+                <div class="calc-line"><span>Per-Cloth Rate</span><strong id="outRate">₹10 / cloth</strong></div>
+                <div class="calc-total"><span>Total Washing Estimate</span><span id="outTotal">₹100</span></div>
               </div>
             </div>
 
             <div class="glass-card reveal">
-              <h3 style="font-size:1.3rem;margin-bottom:6px;" data-i18n="fabTitle">17+ Fabric Categories &amp; 13 Languages</h3>
-              <p style="font-size:0.88rem;color:#cbd5e1;" data-i18n="fabSub">Each garment fabric is sorted safely before detergent wash and steam pressing:</p>
+              <h3 style="font-size:1.3rem;margin-bottom:6px;">17+ Fabric Categories &amp; 13 Languages</h3>
+              <p style="font-size:0.88rem;color:#cbd5e1;">Each garment fabric is sorted safely before detergent wash and steam pressing:</p>
               <div class="chips">
                 <span class="chip">Cotton</span><span class="chip">Denim</span><span class="chip">Polyester / Blend</span>
                 <span class="chip">Linen</span><span class="chip">Jersey Knit</span><span class="chip">Poplin Shirt</span>
@@ -712,29 +662,28 @@
                 <span class="chip">Party Wear</span><span class="chip">Bed &amp; Bath Linen</span>
               </div>
               <div style="margin-top:18px;padding:14px;border-radius:14px;background:rgba(37,99,235,0.28);border:1px solid rgba(147,197,253,0.35);font-size:0.86rem;color:#e0f2fe;">
-                <strong style="display:block;margin-bottom:4px;" data-i18n="langTitle">Voice-Guided App in 13 Languages</strong>
-                <span data-i18n="langDesc">English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Urdu, Arabic, Español &amp; Français.</span>
+                <strong style="display:block;margin-bottom:4px;">Voice-Guided App in 13 Languages</strong>
+                <span>English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Urdu, Arabic, Español &amp; Français.</span>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Animated Coming Soon Notice (No Booking, No Fake Ratings) -->
         <section id="coming-soon" class="sheet-sec" style="padding-bottom:16px;">
           <div class="coming-soon-stage reveal">
             <div class="coming-soon-inner">
               <div class="coming-pill">
                 <span class="hud-dot"></span>
-                <span data-i18n="csBadge">Coming Soon</span>
+                <span>Coming Soon</span>
               </div>
-              <h2 style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin-bottom:10px;" data-i18n="csTitle">
+              <h2 style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin-bottom:10px;">
                 Eboo Laundry App &amp; Doorstep Launch — Coming Soon
               </h2>
-              <p style="max-width:620px;margin:0 auto 22px;color:#cbd5e1;" data-i18n="csDesc">
-                Our smart washing hub, rider tracking network, and 13-language mobile app are gearing up for launch. Online bookings and customer ratings will go live soon.
+              <p style="max-width:620px;margin:0 auto 22px;color:#cbd5e1;">
+                Our smart washing hub, Tag &amp; Tie logistics, and 13-language mobile app are gearing up for launch. Online bookings and customer ratings will go live soon.
               </p>
               <div style="display:inline-block;background:rgba(255,255,255,0.08);border:1px solid rgba(147,197,253,0.35);border-radius:14px;padding:12px 20px;">
-                <div style="font-size:0.74rem;color:#93c5fd;font-weight:700;text-transform:uppercase;" data-i18n="projContact">Official Contact Email</div>
+                <div style="font-size:0.74rem;color:#93c5fd;font-weight:700;text-transform:uppercase;">Official Contact Email</div>
                 <a href="mailto:laundryservice486@gmail.com" style="font-size:1rem;font-weight:800;color:#ffffff;">laundryservice486@gmail.com</a>
               </div>
             </div>
@@ -742,24 +691,25 @@
         </section>
 
         <footer>
-          <strong>Eboo Laundry</strong> — <span data-i18n="footerTag">Smart Garment Care, ₹10 Standard / ₹20 All-in-One Pricing &amp; OTP-Verified Doorstep Delivery.</span>
+          <strong>Eboo Laundry</strong> — Smart Garment Care, ₹10 Standard / ₹20 All-in-One Pricing &amp; OTP-Verified Doorstep Delivery.
         </footer>
       </div>
     </div>
   </main>
 
+  <script src="./three.min.js"></script>
   <script>
     // =========================================================================
-    // 1. PHOTOREALISTIC WEBGL RAY-TRACED STAINLESS-STEEL WASHING DRUM +
-    //    WHITE CLOUD SUDS + OCEAN WATER SHADER + AUTO-UNLOCK SOUND + AUTO-SLIDE
+    // 1. TRUE 3D THREE.JS PBR REALISTIC WASHING MACHINE + REVERSE FLY-OUT CAMERA
+    //    + VOLUMETRIC WHITE CLOUDS + AUTO-UNLOCK SOUND + AUTO-RISING GLASS TAB
     // =========================================================================
-    (function initWashExperience() {
+    (function initRealistic3DWash() {
       const canvas = document.getElementById("washCinema3D");
-      if (!canvas) return;
       const glassSheet = document.getElementById("glassSheet");
-      const scrollCue = document.getElementById("scrollCueBtn");
       const heroWindow = document.getElementById("heroWindow");
+      if (!canvas || typeof THREE === "undefined") return;
 
+      // Automatic Web Audio SFX Engine (unlocks silently on first gesture)
       let audioCtx = null;
       let soundUnlocked = false;
       let lastTriggeredPhase = -1;
@@ -775,15 +725,13 @@
         if (audioCtx && audioCtx.state === "running") soundUnlocked = true;
         return Promise.resolve();
       }
-
       function makeNoiseBuffer(sec) {
         const sr = audioCtx.sampleRate;
         const buf = audioCtx.createBuffer(1, Math.floor(sr * sec), sr);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         return buf;
       }
-
       function playPhaseSfx(phase) {
         if (!soundUnlocked || !audioCtx) return;
         const now = audioCtx.currentTime;
@@ -840,34 +788,442 @@
           osc.stop(now + 0.22);
         }
       }
-
       ensureAudio();
-      function unlockOnce() {
-        ensureAudio().then(() => {
-          if (soundUnlocked && lastTriggeredPhase >= 0) playPhaseSfx(lastTriggeredPhase);
-        });
-      }
       ["pointerdown", "touchstart", "keydown"].forEach((ev) => {
-        window.addEventListener(ev, unlockOnce, { once: true, passive: true });
+        window.addEventListener(ev, () => ensureAudio().then(() => {
+          if (soundUnlocked && lastTriggeredPhase >= 0) playPhaseSfx(lastTriggeredPhase);
+        }), { once: true, passive: true });
       });
 
+      // Renderer & ACES Filmic Studio Tone Mapping
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x164194);
+      scene.fog = new THREE.FogExp2(0x1d4ed8, 0.042);
+
+      const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.08, 60);
+
+      // Synthetic Studio Environment Map (makes stainless steel & chrome look genuinely metallic!)
+      function buildStudioEnvMap() {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x1e3a8a);
+        const keyPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(14, 8),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+        );
+        keyPanel.position.set(4, 6, 6);
+        keyPanel.lookAt(0, 0, 0);
+        envScene.add(keyPanel);
+        const rimPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(12, 10),
+          new THREE.MeshBasicMaterial({ color: 0x7dd3fc, side: THREE.DoubleSide })
+        );
+        rimPanel.position.set(-7, 2, -2);
+        rimPanel.lookAt(0, 0, 0);
+        envScene.add(rimPanel);
+        const envTex = pmrem.fromScene(envScene, 0.04).texture;
+        pmrem.dispose();
+        return envTex;
+      }
+      scene.environment = buildStudioEnvMap();
+
+      // Studio Three-Point Lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+      keyLight.position.set(4.5, 6.5, 6.0);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
+      rimLight.position.set(-5, 2, -3);
+      scene.add(rimLight);
+      const drumInternalLight = new THREE.PointLight(0x93c5fd, 2.8, 6);
+      drumInternalLight.position.set(0, 0.4, 0.2);
+      scene.add(drumInternalLight);
+
+      // Procedural High-Res Perforated Brushed Stainless Steel Texture + Bump Map
+      function makeStainlessTextures() {
+        const c = document.createElement("canvas");
+        c.width = 1024;
+        c.height = 512;
+        const g = c.getContext("2d");
+
+        const b = document.createElement("canvas");
+        b.width = 1024;
+        b.height = 512;
+        const bg = b.getContext("2d");
+
+        // Brushed steel horizontal grain
+        const grad = g.createLinearGradient(0, 0, 1024, 512);
+        grad.addColorStop(0, "#cbd5e1");
+        grad.addColorStop(0.5, "#e2e8f0");
+        grad.addColorStop(1, "#94a3b8");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 1024, 512);
+        bg.fillStyle = "#b0b0b0";
+        bg.fillRect(0, 0, 1024, 512);
+
+        for (let y = 0; y < 512; y += 2) {
+          g.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.08)";
+          g.fillRect(0, y, 1024, 1);
+        }
+
+        // Staggered perforated honeycomb steel holes
+        const cols = 36, rows = 14;
+        const dx = 1024 / cols, dy = 512 / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const cx = (col + (r % 2) * 0.5) * dx;
+            const cy = (r + 0.5) * dy;
+            g.beginPath();
+            g.arc(cx, cy, 5.4, 0, Math.PI * 2);
+            g.fillStyle = "#09111f";
+            g.fill();
+            g.strokeStyle = "#ffffff";
+            g.lineWidth = 1.2;
+            g.stroke();
+
+            bg.beginPath();
+            bg.arc(cx, cy, 5.8, 0, Math.PI * 2);
+            bg.fillStyle = "#000000";
+            bg.fill();
+          }
+        }
+        const map = new THREE.CanvasTexture(c);
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        const bumpMap = new THREE.CanvasTexture(b);
+        bumpMap.wrapS = THREE.RepeatWrapping;
+        bumpMap.wrapT = THREE.RepeatWrapping;
+        return { map, bumpMap };
+      }
+      const steelTex = makeStainlessTextures();
+
+      // Procedural Soft White Fluffy Cloud Texture for Sky Background & Foam Sprites
+      function makeCloudTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const g = c.getContext("2d");
+        const puffs = [
+          [128, 128, 92, 0.45],
+          [88, 134, 62, 0.55],
+          [168, 132, 64, 0.52],
+          [124, 96, 68, 0.6],
+          [104, 152, 54, 0.38],
+          [152, 152, 52, 0.35]
+        ];
+        puffs.forEach(([x, y, r, a]) => {
+          const rg = g.createRadialGradient(x, y, r * 0.1, x, y, r);
+          rg.addColorStop(0, `rgba(255,255,255,${a})`);
+          rg.addColorStop(0.55, `rgba(240,248,255,${a * 0.55})`);
+          rg.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = rg;
+          g.beginPath();
+          g.arc(x, y, r, 0, Math.PI * 2);
+          g.fill();
+        });
+        return new THREE.CanvasTexture(c);
+      }
+      const cloudTex = makeCloudTexture();
+
+      // =====================================================================
+      // VOLUMETRIC SOFT WHITE CLOUDS DRIFTING BEHIND THE WASHING MACHINE
+      // =====================================================================
+      const cloudGroup = new THREE.Group();
+      const cloudSprites = [];
+      for (let i = 0; i < 24; i++) {
+        const mat = new THREE.SpriteMaterial({
+          map: cloudTex,
+          transparent: true,
+          opacity: 0.55 + Math.random() * 0.32,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        const side = i % 2 === 0 ? -1 : 1;
+        sp.position.set(
+          side * (2.6 + Math.random() * 6.5) + (Math.random() - 0.5) * 3,
+          -1.8 + Math.random() * 5.2,
+          -5.5 - Math.random() * 7.5
+        );
+        const sc = 3.8 + Math.random() * 4.5;
+        sp.scale.set(sc * 1.45, sc, 1);
+        cloudGroup.add(sp);
+        cloudSprites.push({ sp, baseX: sp.position.x, speed: 0.14 + Math.random() * 0.22, offset: Math.random() * 10 });
+      }
+      scene.add(cloudGroup);
+
+      // =====================================================================
+      // TRUE 3D REALISTIC FRONT-LOAD WASHING MACHINE ASSEMBLY
+      // =====================================================================
+      const washerGroup = new THREE.Group();
+      scene.add(washerGroup);
+
+      // 1. Rounded Metallic Cabinet (with circular cutout for the drum porthole!)
+      const cabShape = new THREE.Shape();
+      const cw = 1.42, ch = 1.84, rad = 0.18;
+      cabShape.moveTo(-cw + rad, -ch);
+      cabShape.lineTo(cw - rad, -ch);
+      cabShape.quadraticCurveTo(cw, -ch, cw, -ch + rad);
+      cabShape.lineTo(cw, ch - rad);
+      cabShape.quadraticCurveTo(cw, ch, cw - rad, ch);
+      cabShape.lineTo(-cw + rad, ch);
+      cabShape.quadraticCurveTo(-cw, ch, -cw, ch - rad);
+      cabShape.lineTo(-cw, -ch + rad);
+      cabShape.quadraticCurveTo(-cw, -ch, -cw + rad, -ch);
+
+      const holePath = new THREE.Path();
+      holePath.absarc(0, -0.08, 0.94, 0, Math.PI * 2, true);
+      cabShape.holes.push(holePath);
+
+      const cabinetGeo = new THREE.ExtrudeGeometry(cabShape, {
+        depth: 2.35,
+        bevelEnabled: true,
+        bevelThickness: 0.06,
+        bevelSize: 0.05,
+        bevelSegments: 5,
+        curveSegments: 48
+      });
+      // Center depth so front face sits at z = +1.18 and drum sits inside z = -1.15..+1.15
+      cabinetGeo.translate(0, 0, -2.35);
+
+      const cabinetMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        metalness: 0.68,
+        roughness: 0.24
+      });
+      const cabinetMesh = new THREE.Mesh(cabinetGeo, cabinetMat);
+      washerGroup.add(cabinetMesh);
+
+      // Top glossy dark-blue/black control fascia + detergent drawer + chrome dial + LED display
+      const fascia = new THREE.Mesh(
+        new THREE.BoxGeometry(2.74, 0.44, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.16 })
+      );
+      fascia.position.set(0, 1.48, 0.04);
+      washerGroup.add(fascia);
+
+      const drawer = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.30, 0.09),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.55, roughness: 0.28 })
+      );
+      drawer.position.set(-0.88, 1.48, 0.05);
+      washerGroup.add(drawer);
+
+      const dial = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.15, 0.08, 32),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.9, roughness: 0.14 })
+      );
+      dial.rotation.x = Math.PI / 2;
+      dial.position.set(0, 1.48, 0.08);
+      washerGroup.add(dial);
+
+      const ledScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.66, 0.18),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      ledScreen.position.set(0.86, 1.48, 0.086);
+      washerGroup.add(ledScreen);
+
+      // Dark rubber gasket seal + outer chrome bezel around porthole
+      const gasket = new THREE.Mesh(
+        new THREE.TorusGeometry(0.94, 0.075, 24, 64),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.1 })
+      );
+      gasket.position.set(0, -0.08, 0.02);
+      washerGroup.add(gasket);
+
+      const chromeOuterRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.03, 0.055, 24, 64),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.12 })
+      );
+      chromeOuterRing.position.set(0, -0.08, 0.06);
+      washerGroup.add(chromeOuterRing);
+
+      // 2. Rotating Perforated Stainless-Steel Inner Drum + 3 Lifters + Back Spinner Plate
+      const drumGroup = new THREE.Group();
+      drumGroup.position.set(0, -0.08, -1.08);
+      washerGroup.add(drumGroup);
+
+      const drumMat = new THREE.MeshStandardMaterial({
+        map: steelTex.map,
+        bumpMap: steelTex.bumpMap,
+        bumpScale: 0.035,
+        metalness: 0.88,
+        roughness: 0.25,
+        side: THREE.BackSide
+      });
+      const drumCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 2.15, 64, 1, true), drumMat);
+      drumCyl.rotation.x = Math.PI / 2;
+      drumGroup.add(drumCyl);
+
+      const backPlate = new THREE.Mesh(
+        new THREE.CircleGeometry(0.92, 64),
+        new THREE.MeshStandardMaterial({ map: steelTex.map, bumpMap: steelTex.bumpMap, bumpScale: 0.03, metalness: 0.88, roughness: 0.26 })
+      );
+      backPlate.position.z = -1.06;
+      drumGroup.add(backPlate);
+
+      // Central chrome turbine hub on back wall
+      const backHub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.20, 0.24, 0.08, 32),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.15 })
+      );
+      backHub.rotation.x = Math.PI / 2;
+      backHub.position.z = -1.02;
+      drumGroup.add(backHub);
+
+      // 3 protruding steel baffles/lifters inside drum
+      const lifterMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.9, roughness: 0.18 });
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI * 2) / 3;
+        const lifter = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 1.95), lifterMat);
+        lifter.position.set(Math.cos(ang) * 0.84, Math.sin(ang) * 0.84, 0);
+        lifter.rotation.z = ang;
+        drumGroup.add(lifter);
+      }
+
+      // 3. Tumbling 3D Fabric Clothes Meshes inside Drum
+      const clothItems = [];
+      const clothColors = [0x1d4ed8, 0xf8fafc, 0x0284c7, 0x334155, 0x60a5fa];
+      clothColors.forEach((hex, idx) => {
+        const geo = new THREE.TorusKnotGeometry(0.17, 0.072, 48, 12, 2, 3);
+        const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.82, metalness: 0.04 });
+        const m = new THREE.Mesh(geo, mat);
+        m.scale.set(1.15, 0.72, 1.0);
+        drumGroup.add(m);
+        clothItems.push({ mesh: m, angle: idx * 1.25, radius: 0.42 + (idx % 2) * 0.14, zBase: -0.55 + idx * 0.25, phase: idx * 0.12 });
+      });
+
+      // 4. Surf Powder & White Cloud Suds Particle System inside Drum
+      const surfCount = 320;
+      const surfPos = new Float32Array(surfCount * 3);
+      const surfData = [];
+      for (let i = 0; i < surfCount; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * 0.78;
+        surfData.push({ a, r, y: (Math.random() - 0.5) * 1.6, z: -0.9 + Math.random() * 1.8, speed: 0.6 + Math.random() * 1.4 });
+        surfPos[i * 3] = Math.cos(a) * r;
+        surfPos[i * 3 + 1] = surfData[i].y;
+        surfPos[i * 3 + 2] = surfData[i].z;
+      }
+      const surfGeo = new THREE.BufferGeometry();
+      surfGeo.setAttribute("position", new THREE.BufferAttribute(surfPos, 3));
+      const surfMat = new THREE.PointsMaterial({
+        map: cloudTex,
+        color: 0xffffff,
+        size: 0.18,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false
+      });
+      const surfPoints = new THREE.Points(surfGeo, surfMat);
+      drumGroup.add(surfPoints);
+
+      // 5. Realistic Ocean-Blue Swirling Water Vortex & White Cloud Foam inside Drum
+      const waterMat = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uTime: { value: 0 },
+          uLevel: { value: 0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          uniform float uTime;
+          void main() {
+            vUv = uv;
+            vec3 pos = position;
+            float r = length(uv - 0.5);
+            pos.z += sin(r * 18.0 - uTime * 7.0) * 0.045;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform float uTime;
+          uniform float uLevel;
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float noise(vec2 p) {
+            vec2 i = floor(p); vec2 f = fract(p);
+            vec2 u = f*f*(3.0-2.0*f);
+            return mix(mix(hash(i), hash(i+vec2(1,0)), u.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), u.x), u.y);
+          }
+          float fbm(vec2 p) {
+            float v = 0.0, a = 0.5;
+            for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.05; a *= 0.5; }
+            return v;
+          }
+          void main() {
+            vec2 d = vUv - 0.5;
+            float r = length(d) * 2.0;
+            if (r > 1.0) discard;
+            float ang = atan(d.y, d.x) + uTime * 2.8 - r * 3.4;
+            vec2 wUv = vec2(cos(ang), sin(ang)) * r * 3.2 + vec2(uTime * 0.6, -uTime * 0.4);
+            float n1 = fbm(wUv);
+            float n2 = fbm(wUv * 1.8 - vec2(uTime * 0.8));
+            float foam = smoothstep(0.46, 0.78, n1 * 0.6 + n2 * 0.6);
+            float caustic = pow(max(0.0, 1.0 - abs(n1 - n2) * 3.2), 2.8);
+            vec3 col = mix(vec3(0.02, 0.25, 0.62), vec3(0.05, 0.62, 0.92), n1);
+            col += vec3(0.6, 0.92, 1.0) * caustic * 0.7;
+            col = mix(col, vec3(0.97, 0.99, 1.0), foam * 0.9);
+            float edge = smoothstep(1.0, 0.82, r);
+            gl_FragColor = vec4(col, uLevel * edge * (0.62 + foam * 0.32));
+          }
+        `
+      });
+      const waterDiscFront = new THREE.Mesh(new THREE.CircleGeometry(0.90, 64, 0, Math.PI * 2), waterMat);
+      waterDiscFront.position.z = 0.62;
+      drumGroup.add(waterDiscFront);
+      const waterDiscMid = new THREE.Mesh(new THREE.CircleGeometry(0.90, 64, 0, Math.PI * 2), waterMat);
+      waterDiscMid.position.z = -0.15;
+      drumGroup.add(waterDiscMid);
+
+      // 6. Real 3D Hinged Curved Chrome + Glass Door that Swings Shut!
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(-1.04, -0.08, 0.08);
+      washerGroup.add(doorPivot);
+
+      const doorChrome = new THREE.Mesh(
+        new THREE.TorusGeometry(0.98, 0.068, 24, 64),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.96, roughness: 0.1 })
+      );
+      doorChrome.position.set(1.04, 0, 0.02);
+      doorPivot.add(doorChrome);
+
+      const doorGlassGeo = new THREE.SphereGeometry(0.95, 48, 24, 0, Math.PI * 2, 0, 0.65);
+      const doorGlassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xbae6fd,
+        transparent: true,
+        opacity: 0.30,
+        roughness: 0.06,
+        metalness: 0.12,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        side: THREE.DoubleSide
+      });
+      const doorGlass = new THREE.Mesh(doorGlassGeo, doorGlassMat);
+      doorGlass.rotation.x = Math.PI / 2;
+      doorGlass.position.set(1.04, 0, -0.74);
+      doorPivot.add(doorGlass);
+
+      // Scroll-Driven Sheet Darkening & Auto-Recede State
       let startTime = performance.now();
       let sheetRisen = false;
-      const INTRO_DURATION = 8600;
+      const INTRO_DURATION = 8800;
 
       function revealGlassSheet() {
         if (!sheetRisen) {
           sheetRisen = true;
           if (heroWindow) heroWindow.classList.add("receded");
           if (glassSheet) glassSheet.classList.add("risen");
-          if (scrollCue) scrollCue.classList.add("visible");
         }
       }
-
-      window.scrollToDetails = function () {
-        revealGlassSheet();
-        if (glassSheet) glassSheet.scrollIntoView({ behavior: "smooth" });
-      };
 
       function updateScrollAppearance() {
         const scrollY = window.scrollY || window.pageYOffset || 0;
@@ -876,11 +1232,11 @@
 
         if (scrollY > 36) revealGlassSheet();
         if (glassSheet) {
-          const topAlpha = (0.24 + progress * 0.56).toFixed(2);
-          const midAlpha = (0.58 + progress * 0.32).toFixed(2);
+          const topAlpha = (0.28 + progress * 0.54).toFixed(2);
+          const midAlpha = (0.60 + progress * 0.30).toFixed(2);
           const botAlpha = (0.86 + progress * 0.12).toFixed(2);
-          const rTop = Math.round(147 - progress * 132);
-          const gTop = Math.round(197 - progress * 174);
+          const rTop = Math.round(186 - progress * 170);
+          const gTop = Math.round(230 - progress * 204);
           const bTop = Math.round(253 - progress * 215);
           glassSheet.style.setProperty(
             "--sheet-bg",
@@ -891,319 +1247,60 @@
       window.addEventListener("scroll", updateScrollAppearance, { passive: true });
       updateScrollAppearance();
 
-      const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
-      let w = window.innerWidth || 1280, h = window.innerHeight || 720;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
 
-      function resize() {
-        w = window.innerWidth || 1280;
-        h = window.innerHeight || 720;
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
-      }
-      resize();
-      window.addEventListener("resize", resize);
-
-      let prog = null, uniforms = {};
-      if (gl) {
-        const vsSrc = `
-          attribute vec2 aPos;
-          void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
-        `;
-        const fsSrc = `
-          precision highp float;
-          uniform vec2 uRes;
-          uniform float uTime;
-          uniform float uCamZ;
-          uniform float uSpin;
-          uniform float uDoorOpen;
-          uniform float uClothes;
-          uniform float uSurf;
-          uniform float uWater;
-
-          float hash(vec2 p) {
-            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-          }
-
-          float noise(vec2 p) {
-            vec2 i = floor(p);
-            vec2 f = fract(p);
-            vec2 u = f * f * (3.0 - 2.0 * f);
-            return mix(
-              mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-              u.y
-            );
-          }
-
-          float fbm(vec2 p) {
-            float v = 0.0;
-            float a = 0.5;
-            mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
-            for (int i = 0; i < 4; i++) {
-              v += a * noise(p);
-              p = rot * p * 2.03;
-              a *= 0.5;
-            }
-            return v;
-          }
-
-          float sdRoundedBox(vec2 p, vec2 b, float r) {
-            vec2 q = abs(p) - b + r;
-            return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-          }
-
-          vec3 renderDrumInterior(vec3 ro, vec3 rd) {
-            float a = dot(rd.xy, rd.xy);
-            float b = 2.0 * dot(ro.xy, rd.xy);
-            float c = dot(ro.xy, ro.xy) - 1.0;
-            float disc = max(0.0, b * b - 4.0 * a * c);
-            float tCyl = (-b + sqrt(disc)) / max(0.0001, 2.0 * a);
-            float tBack = (2.35 - ro.z) / max(0.0001, rd.z);
-
-            bool hitBack = (tBack > 0.0 && tBack < tCyl);
-            float tHit = hitBack ? tBack : tCyl;
-            vec3 p = ro + rd * tHit;
-            vec3 n = hitBack ? vec3(0.0, 0.0, -1.0) : normalize(vec3(-p.x, -p.y, 0.0));
-
-            float ang = atan(p.y, p.x) + uSpin;
-            float brush = noise(vec2(ang * 32.0, p.z * 28.0)) * 0.14;
-
-            float holeMask = 0.0;
-            float bevelRim = 0.0;
-            if (!hitBack) {
-              vec2 grid = vec2(ang * 5.729578, p.z * 8.5);
-              float row = floor(grid.y);
-              grid.x += mod(row, 2.0) * 0.5;
-              vec2 gv = fract(grid) - 0.5;
-              float d = length(gv);
-              holeMask = 1.0 - smoothstep(0.18, 0.25, d);
-              bevelRim = smoothstep(0.20, 0.27, d) * (1.0 - smoothstep(0.27, 0.36, d));
-            } else {
-              float rBack = length(p.xy);
-              vec2 polar = vec2(ang * 3.8197, rBack * 9.0);
-              vec2 gv = fract(polar) - 0.5;
-              float d = length(gv);
-              holeMask = (1.0 - smoothstep(0.16, 0.24, d)) * step(0.22, rBack);
-              bevelRim = smoothstep(0.19, 0.26, d) * (1.0 - smoothstep(0.26, 0.35, d)) * step(0.22, rBack);
-            }
-
-            float paddleWave = pow(max(0.0, cos(ang * 3.0)), 14.0) * (1.0 - float(hitBack));
-
-            vec3 lightPos = vec3(0.4, 0.85, 0.15);
-            vec3 lDir = normalize(lightPos - p);
-            vec3 viewDir = -rd;
-            vec3 halfVec = normalize(lDir + viewDir);
-            float diff = max(0.18, dot(n, lDir));
-            float spec = pow(max(0.0, dot(n, halfVec)), 44.0);
-            float rimBlue = pow(max(0.0, 1.0 - abs(p.z - 0.35) * 0.6), 2.5);
-
-            vec3 steel = vec3(0.48, 0.54, 0.62) * (diff + brush);
-            steel += vec3(0.86, 0.94, 1.0) * spec * 0.98;
-            steel += vec3(0.12, 0.45, 0.95) * rimBlue * 0.55;
-            steel += vec3(0.76, 0.86, 0.96) * bevelRim * 0.45;
-            steel = mix(steel, vec3(0.03, 0.05, 0.09), holeMask * 0.9);
-            steel += vec3(0.25, 0.42, 0.65) * paddleWave * 0.72;
-
-            if (uClothes > 0.01) {
-              for (int i = 0; i < 4; i++) {
-                float fi = float(i);
-                float drop = clamp((uClothes - fi * 0.14) / 0.55, 0.0, 1.0);
-                float ca = fi * 1.57 + uSpin * 1.12;
-                float cr = (0.36 + 0.14 * sin(fi * 2.1)) * drop;
-                float cz = mix(-0.1, 1.15 + fi * 0.26, drop);
-                vec3 cCenter = vec3(cos(ca) * cr, sin(ca) * cr, cz);
-                float tCloth = (cCenter.z - ro.z) / max(0.001, rd.z);
-                if (tCloth > 0.0 && tCloth < tHit) {
-                  vec3 pc = ro + rd * tCloth;
-                  float fold = fbm(pc.xy * 6.5 + vec2(fi * 3.1, uSpin * 0.4));
-                  float distC = length(pc.xy - cCenter.xy) + (fold - 0.5) * 0.14;
-                  float clothR = 0.28 + 0.04 * sin(fi);
-                  if (distC < clothR) {
-                    float shade = smoothstep(clothR, 0.0, distC);
-                    vec3 fabCol = (i == 0) ? vec3(0.11, 0.36, 0.78) :
-                                  (i == 1) ? vec3(0.86, 0.91, 0.97) :
-                                  (i == 2) ? vec3(0.16, 0.52, 0.85) : vec3(0.24, 0.32, 0.48);
-                    fabCol *= (0.45 + 0.55 * shade) * (0.78 + 0.32 * fold);
-                    fabCol *= mix(1.0, 0.74, uWater * 0.7);
-                    steel = mix(steel, fabCol, smoothstep(clothR, clothR - 0.06, distC));
-                  }
-                }
-              }
-            }
-
-            if (uSurf > 0.01) {
-              vec2 spUv = p.xy * 9.5 + vec2(0.0, -uTime * 4.8);
-              float powder = pow(fbm(spUv), 2.1) * uSurf;
-              float mist = smoothstep(0.32, 0.78, fbm(p.xy * 3.0 + vec2(uSpin * 0.4, -uTime * 1.4))) * uSurf;
-              steel = mix(steel, vec3(0.96, 0.98, 1.0), clamp(powder * 2.0 + mist * 0.65, 0.0, 0.94));
-            }
-
-            if (uWater > 0.01) {
-              float distCenter = length(p.xy);
-              float swirlAng = atan(p.y, p.x) + uSpin * 1.45 - distCenter * 2.8;
-              vec2 wUv = vec2(cos(swirlAng), sin(swirlAng)) * distCenter * 3.5 + vec2(uTime * 0.85, -uTime * 0.55);
-              float wNoise = fbm(wUv);
-              float wWave2 = fbm(wUv * 1.9 - vec2(uSpin * 0.7, uTime * 1.1));
-              float caustics = pow(max(0.0, 1.0 - abs(wNoise - wWave2) * 3.1), 3.0);
-              float whiteClouds = smoothstep(0.46, 0.78, wNoise * 0.62 + wWave2 * 0.58);
-
-              vec3 oceanCol = mix(vec3(0.03, 0.22, 0.54), vec3(0.06, 0.58, 0.88), wNoise);
-              oceanCol += vec3(0.58, 0.90, 1.0) * caustics * 0.78;
-              oceanCol = mix(oceanCol, vec3(0.96, 0.98, 1.0), whiteClouds * 0.92);
-
-              float waterMask = smoothstep(0.18, 1.1, p.z) * uWater;
-              float waterAlpha = clamp(waterMask * (0.48 + 0.44 * wNoise), 0.0, 0.92);
-              steel = mix(steel, oceanCol, waterAlpha);
-            }
-
-            float depthShade = exp(-max(0.0, p.z) * 0.27);
-            return steel * (0.46 + 0.54 * depthShade);
-          }
-
-          void main() {
-            vec2 uv = (gl_FragCoord.xy - 0.5 * uRes.xy) / min(uRes.x, uRes.y);
-            vec3 ro = vec3(0.0, 0.0, uCamZ);
-            vec3 rd = normalize(vec3(uv, 1.38));
-
-            float cloud1 = fbm(uv * 2.1 + vec2(uTime * 0.045, -uTime * 0.02));
-            float cloud2 = fbm(uv * 3.4 - vec2(uTime * 0.03, uTime * 0.025));
-            float cloudDensity = smoothstep(0.42, 0.82, cloud1 * 0.62 + cloud2 * 0.48);
-            vec3 studioSky = mix(vec3(0.05, 0.16, 0.38), vec3(0.14, 0.44, 0.82), smoothstep(0.9, -0.8, uv.y));
-            studioSky = mix(studioSky, vec3(0.92, 0.96, 1.0), cloudDensity * 0.46);
-
-            vec3 col = studioSky;
-
-            if (uCamZ < -0.05) {
-              float tPlane = (0.0 - ro.z) / max(0.0001, rd.z);
-              vec3 pf = ro + rd * tPlane;
-              float r = length(pf.xy);
-              float dBox = sdRoundedBox(pf.xy, vec2(1.42, 1.72), 0.18);
-
-              if (dBox > 0.0) {
-                float halo = exp(-max(0.0, dBox) * 1.4);
-                col = mix(studioSky, vec3(0.96, 0.98, 1.0), cloudDensity * 0.55);
-                col = mix(col, vec3(0.02, 0.06, 0.16), halo * 0.45);
-              } else if (r >= 0.99) {
-                float metalGrain = noise(vec2(pf.x * 80.0, pf.y * 8.0)) * 0.055;
-                float gradY = smoothstep(1.7, -1.7, pf.y);
-                vec3 chassis = mix(vec3(0.76, 0.82, 0.89), vec3(0.36, 0.44, 0.56), gradY) + metalGrain;
-
-                if (r < 1.13) {
-                  float ringAngle = atan(pf.y, pf.x);
-                  float chromeSpec = pow(max(0.0, sin(ringAngle * 2.0 + 0.8)), 6.0);
-                  chassis = mix(vec3(0.10, 0.17, 0.32), vec3(0.84, 0.92, 1.0), chromeSpec * 0.82);
-                }
-
-                if (pf.y > 1.24 && pf.y < 1.56) {
-                  if (pf.x > -1.24 && pf.x < -0.35) {
-                    chassis = vec3(0.52, 0.58, 0.68);
-                  } else if (pf.x > -0.15 && pf.x < 1.22) {
-                    chassis = vec3(0.03, 0.06, 0.12);
-                    float ledDot = 1.0 - smoothstep(0.025, 0.04, length(pf.xy - vec2(0.85, 1.4)));
-                    float ledBar = step(0.15, pf.x) * step(pf.x, 0.62) * step(1.37, pf.y) * step(pf.y, 1.43);
-                    chassis += vec3(0.20, 0.72, 1.0) * (ledDot + ledBar * 0.85);
-                  }
-                }
-                col = chassis;
-              } else {
-                col = renderDrumInterior(ro, rd);
-                float doorClosed = 1.0 - uDoorOpen;
-                if (doorClosed > 0.05) {
-                  float fresnel = pow(clamp(r, 0.0, 1.0), 2.3);
-                  float studioArc = smoothstep(0.18, 0.0, abs(pf.x + pf.y * 0.6 + 0.35)) * step(0.0, pf.y);
-                  vec3 glassTint = vec3(0.16, 0.44, 0.82);
-                  col = mix(col, glassTint, fresnel * 0.42 * doorClosed);
-                  col += vec3(0.90, 0.96, 1.0) * studioArc * 0.28 * doorClosed;
-                }
-              }
-            } else {
-              col = renderDrumInterior(ro, rd);
-            }
-
-            float vig = 1.0 - dot(uv, uv) * 0.22;
-            gl_FragColor = vec4(col * clamp(vig, 0.55, 1.0), 1.0);
-          }
-        `;
-
-        function compile(type, src) {
-          const s = gl.createShader(type);
-          gl.shaderSource(s, src);
-          gl.compileShader(s);
-          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-            console.warn("Shader error:", gl.getShaderInfoLog(s));
-            return null;
-          }
-          return s;
-        }
-        const vs = compile(gl.VERTEX_SHADER, vsSrc);
-        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
-        if (vs && fs) {
-          prog = gl.createProgram();
-          gl.attachShader(prog, vs);
-          gl.attachShader(prog, fs);
-          gl.linkProgram(prog);
-          if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-            gl.useProgram(prog);
-            const buf = gl.createBuffer();
-            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-            const loc = gl.getAttribLocation(prog, "aPos");
-            gl.enableVertexAttribArray(loc);
-            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-            ["uRes", "uTime", "uCamZ", "uSpin", "uDoorOpen", "uClothes", "uSurf", "uWater"].forEach((name) => {
-              uniforms[name] = gl.getUniformLocation(prog, name);
-            });
-          } else {
-            prog = null;
-          }
-        }
-      }
-
-      function frame(now) {
+      // Animation Loop
+      function animate(now) {
         const elapsed = now - startTime;
         const t = elapsed < INTRO_DURATION ? elapsed / INTRO_DURATION : 1.0;
 
-        let camZ = 0.05;
-        let doorOpen = 1.0;
-        let clothesVal = 0.0;
-        let surfVal = 0.0;
-        let waterVal = 0.0;
-        let spinVal = elapsed * 0.0018;
         let phaseIdx = 3;
+        let clothesProg = 0;
+        let surfAlpha = 0;
+        let waterLevel = 0;
+        let doorAngle = -1.48; // wide open
 
         if (t < 0.24) {
+          // 1. Inside Drum: Clothes fall & tumble inside stainless-steel drum
           const p = t / 0.24;
-          camZ = 0.05;
-          doorOpen = 1.0;
-          clothesVal = p;
+          camera.position.set(0, -0.05, 0.28);
+          camera.lookAt(0, -0.08, -1.6);
+          clothesProg = p;
           phaseIdx = 0;
         } else if (t < 0.48) {
+          // 2. Surf powder & white suds pour onto clothes inside drum
           const p = (t - 0.24) / 0.24;
-          camZ = 0.05;
-          doorOpen = 1.0;
-          clothesVal = 1.0;
-          surfVal = Math.sin(p * Math.PI);
-          waterVal = p * 0.55;
+          camera.position.set(0, -0.05, 0.28);
+          camera.lookAt(0, -0.08, -1.6);
+          clothesProg = 1;
+          surfAlpha = Math.sin(p * Math.PI);
+          waterLevel = p * 0.55;
           phaseIdx = 1;
         } else if (t < 0.84) {
+          // 3. Swirling ocean water + Camera flies REVERSE backward out of drum + Door swings shut!
           const p = (t - 0.48) / 0.36;
-          const ease = p * p * (3.0 - 2.0 * p);
-          camZ = 0.05 - ease * 3.15;
-          doorOpen = Math.max(0.0, 1.0 - Math.max(0.0, (p - 0.42) / 0.45));
-          clothesVal = 1.0;
-          waterVal = 0.55 + ease * 0.45;
-          spinVal = elapsed * (0.0022 + ease * 0.003);
+          const ease = p * p * (3 - 2 * p);
+          camera.position.set(ease * 1.45, -0.05 + ease * 0.42, 0.28 + ease * 4.55);
+          camera.lookAt(0, -0.05, -0.4);
+          const doorCloseP = Math.max(0, Math.min(1, (p - 0.48) / 0.44));
+          const doorEase = doorCloseP * doorCloseP * (3 - 2 * doorCloseP);
+          doorAngle = -1.48 * (1 - doorEase);
+          clothesProg = 1;
+          waterLevel = 0.55 + ease * 0.45;
           phaseIdx = 2;
         } else {
-          const postSec = Math.min(1.0, (elapsed - INTRO_DURATION * 0.84) / 1400.0);
-          const easeOut = 1.0 - Math.pow(1.0 - postSec, 3.0);
-          camZ = -3.1 - easeOut * 1.25;
-          doorOpen = 0.0;
-          clothesVal = 1.0;
-          waterVal = 1.0;
-          spinVal = elapsed * 0.0046;
+          // 4. Door locked -> Washer glides gently backward into upper sky/clouds while glass details rise!
+          const postP = Math.min(1, (elapsed - INTRO_DURATION * 0.84) / 1300);
+          const easeOut = 1 - Math.pow(1 - postP, 3);
+          camera.position.set(1.45 - easeOut * 0.2, 0.37 - easeOut * 0.52, 4.83 + easeOut * 1.55);
+          camera.lookAt(0, -0.48 * easeOut, -0.4);
+          doorAngle = 0;
+          clothesProg = 1;
+          waterLevel = 1.0;
           phaseIdx = 3;
           revealGlassSheet();
         }
@@ -1213,162 +1310,57 @@
           playPhaseSfx(phaseIdx);
         }
 
-        if (gl && prog) {
-          gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
-          gl.uniform1f(uniforms.uTime, elapsed * 0.001);
-          gl.uniform1f(uniforms.uCamZ, camZ);
-          gl.uniform1f(uniforms.uSpin, spinVal);
-          gl.uniform1f(uniforms.uDoorOpen, doorOpen);
-          gl.uniform1f(uniforms.uClothes, clothesVal);
-          gl.uniform1f(uniforms.uSurf, surfVal);
-          gl.uniform1f(uniforms.uWater, waterVal);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        }
+        // Spin stainless steel drum + water shader + clothes + surf particles
+        const spinSpeed = phaseIdx >= 2 ? 0.042 : 0.014;
+        drumGroup.rotation.z += spinSpeed;
+        doorPivot.rotation.y = doorAngle;
 
-        requestAnimationFrame(frame);
+        waterMat.uniforms.uTime.value = elapsed * 0.001;
+        waterMat.uniforms.uLevel.value = waterLevel;
+
+        clothItems.forEach((c) => {
+          const lp = Math.max(0, Math.min(1, (clothesProg - c.phase) / (1 - c.phase * 0.5)));
+          c.mesh.visible = lp > 0.02;
+          const a = c.angle + elapsed * 0.0022;
+          c.mesh.position.set(Math.cos(a) * c.radius * lp, Math.sin(a) * c.radius * lp, THREE.MathUtils.lerp(1.4, c.zBase, lp));
+          c.mesh.rotation.x += 0.022;
+          c.mesh.rotation.y += 0.018;
+        });
+
+        surfMat.opacity = Math.max(surfAlpha * 0.9, waterLevel * 0.35);
+        const posArr = surfGeo.attributes.position.array;
+        for (let i = 0; i < surfCount; i++) {
+          surfData[i].y -= 0.018 * surfData[i].speed;
+          if (surfData[i].y < -0.82) surfData[i].y = 0.82;
+          surfData[i].a += 0.02;
+          posArr[i * 3] = Math.cos(surfData[i].a) * surfData[i].r;
+          posArr[i * 3 + 1] = surfData[i].y;
+        }
+        surfGeo.attributes.position.needsUpdate = true;
+
+        // Drift soft white clouds across sky backdrop
+        cloudSprites.forEach((cl) => {
+          cl.sp.position.x = cl.baseX + Math.sin(elapsed * 0.00018 * cl.speed + cl.offset) * 0.95;
+        });
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
       }
-      requestAnimationFrame(frame);
+      requestAnimationFrame(animate);
     })();
 
     // =========================================================================
-    // 2. LANGUAGE DICTIONARY + APP-MATCHED CALCULATOR + INTERACTIONS
+    // 2. APP-MATCHED CALCULATOR + SCROLL REVEAL + 360 CAROUSEL DRAG
     // =========================================================================
-    const DICT = {
-      en: {
-        scrollCueText: "Explore Eboo Laundry Details ↓",
-        heroPill: "Eboo Laundry • Coming Soon",
-        heroTitle: 'Eboo Laundry Brings <span>Total Transparency</span>',
-        heroLead: "From deep ocean-swirl washing inside our 3D drum to doorstep Tag & Tie photo checks and 4-digit OTP delivery—every cloth is tracked with exact app pricing.",
-        statStandard: "Washing, Iron or Dry Clean",
-        statPremium: "All-in-One Premium Trio",
-        statSafe: "Photo Proof + 4-Digit OTP",
-        orbitTitle: "Spin Through Our App Pricing",
-        orbitSub: "Drag left or right to spin, or hover to pause on any service tier",
-        svcEyebrow: "Washing & Cleaning Details",
-        svcTitle: "Simple Per-Cloth App Rates",
-        svcDesc: "Standard individual care at ₹10 per cloth, or complete All-in-One care at ₹20 per cloth.",
-        s1t: "Washing",
-        s1d: "Fresh deep wash using Surf & fabric-safe detergent, gentle spin, and clean folding.",
-        s2t: "Iron",
-        s2d: "Crisp steam pressing calibrated for cotton poplin, denim, linen shirts, and trousers.",
-        s3t: "Dry Cleaning",
-        s3d: "Solvent stain treatment and fabric-safe care for silk, woolens, velvet, and blazers.",
-        s4badge: "All-in-One",
-        s4t: "Premium (All-in-One)",
-        s4d: "Washing + Iron + Dry Cleaning together in one complete showroom-fresh package.",
-        perCloth: "/ per cloth",
-        delEyebrow: "Doorstep Delivery & Accountability",
-        delTitle: "How Pickup, Washing & Delivery Works",
-        delDesc: "Live GPS routing, physical Tag & Tie photo proof, and 4-digit OTP doorstep handover.",
-        d1b: "Step 01 • Select",
-        d1t: "Choose Service & Fabrics",
-        d1d: "Select ₹10 care or ₹20 All-in-One, cloth count, and note stains or color-bleed risk.",
-        d2b: "Step 02 • GPS Rider",
-        d2t: "Live Pickup Assignment",
-        d2d: "An active Eboo Rider accepts the pickup with live GPS synced to our Central Hub.",
-        d3b: "Step 03 • Tag & Tie",
-        d3t: "Photo Proof & Confirm",
-        d3d: "Rider counts clothes, attaches Tag & Tie labels, and sends a verification photo to you.",
-        d4b: "Step 04 • Drop OTP",
-        d4t: "4-Digit OTP Handover",
-        d4d: "Clean clothes return to your door and complete handover only after your 4-digit OTP.",
-        calcTitle: "App Price Breakdown Calculator",
-        calcSub: "Simple per-cloth pricing: ₹10 for Washing / Iron / Dry Cleaning, or ₹20 for All-in-One Premium.",
-        lblSvc: "Select Service Tier",
-        lblClothes: "Number of Clothes",
-        sumWash: "Per-Cloth Rate",
-        sumTot: "Total Washing Estimate",
-        fabTitle: "17+ Fabric Categories & 13 Languages",
-        fabSub: "Each garment fabric is sorted safely before detergent wash and steam pressing:",
-        langTitle: "Voice-Guided App in 13 Languages",
-        langDesc: "English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Urdu, Arabic, Español & Français.",
-        csBadge: "Coming Soon",
-        csTitle: "Eboo Laundry App & Doorstep Launch — Coming Soon",
-        csDesc: "Our smart washing hub, rider tracking network, and 13-language mobile app are gearing up for launch. Online bookings and customer ratings will go live soon.",
-        projContact: "Official Contact Email",
-        footerTag: "Smart Garment Care, ₹10 Standard / ₹20 All-in-One Pricing & OTP-Verified Doorstep Delivery."
-      },
-      hi: {
-        scrollCueText: "ईबू लॉन्ड्री की पूरी डिटेल्स देखें ↓",
-        heroPill: "ईबू लॉन्ड्री • जल्द आ रहा है",
-        heroTitle: 'ईबू लॉन्ड्री लाती है <span>पूरी पारदर्शिता</span>',
-        heroLead: "3D ड्रम में समुंदरी लहरों जैसी धुलाई से लेकर डोरस्टेप Tag & Tie फोटो प्रूफ़ और 4-अंकों के डिलीवरी OTP तक—हर कपड़ा ऐप वाले सटीक रेट पर सुरक्षित रहता है।",
-        statStandard: "वॉशिंग, आयरन या ड्राई क्लीन",
-        statPremium: "ऑल-इन-वन प्रीमियम सेवा",
-        statSafe: "फोटो प्रूफ़ + 4-अंकों का OTP",
-        orbitTitle: "360° 3D लॉन्ड्री रेट घुमाकर देखें",
-        orbitSub: "घुमाने के लिए बाएँ-दाएँ ड्रैग करें या रोकने के लिए कर्सर रखें",
-        svcEyebrow: "वॉशिंग व क्लीनिंग विवरण",
-        svcTitle: "आसान प्रति-कपड़ा ऐप रेट्स",
-        svcDesc: "सिंगल सेवा ₹10 प्रति कपड़ा, और ऑल-इन-वन कम्प्लीट सेवा ₹20 प्रति कपड़ा।",
-        s1t: "वॉशिंग",
-        s1d: "सर्फ़ व फ़ैब्रिक-सेफ़ डिटर्जेंट से ताज़ा धुलाई और साफ फोल्डिंग।",
-        s2t: "आयरन (इस्त्री)",
-        s2d: "कॉटन, डेनिम, लिनेन शर्ट व पार्टी कपड़ों के लिए क्रिस्प स्टीम प्रेस।",
-        s3t: "ड्राई क्लीनिंग",
-        s3d: "सिल्क, ऊनी, वेलवेट और ब्लेज़र के लिए दाग हटाने वाली सुरक्षित केयर।",
-        s4badge: "ऑल-इन-वन",
-        s4t: "प्रीमियम (ऑल-इन-वन)",
-        s4d: "वॉशिंग + आयरन + ड्राई क्लीनिंग तीनों एक साथ एक ही पैक में।",
-        perCloth: "/ प्रति कपड़ा",
-        delEyebrow: "डिलीवरी व भरोसा",
-        delTitle: "पिकअप, धुलाई और डिलीवरी कैसे काम करती है",
-        delDesc: "लाइव GPS ट्रैकिंग, Tag & Tie फोटो प्रूफ़ और 4-अंकों के डिलीवरी OTP के साथ सुरक्षित वापसी।",
-        d1b: "चरण 01 • चयन",
-        d1t: "सेवा और फ़ैब्रिक चुनें",
-        d1d: "₹10 सिंगल या ₹20 ऑल-इन-वन चुनें, कपड़ों की गिनती और दाग नोट्स डालें।",
-        d2b: "चरण 02 • GPS राइडर",
-        d2t: "लाइव पिकअप असाइनमेंट",
-        d2d: "राइडर ऐप और सेंट्रल हब के बीच लाइव GPS लोकेशन सिंक होकर पिकअप होता है।",
-        d3b: "चरण 03 • Tag & Tie",
-        d3t: "फोटो प्रूफ़ व कन्फर्म",
-        d3d: "राइडर कपड़े गिनकर Tag & Tie करता है और फोटो भेजकर आपसे कन्फर्म करवाता है।",
-        d4b: "चरण 04 • डिलीवरी OTP",
-        d4t: "4-अंकों के OTP से वापसी",
-        d4d: "धुले और प्रेस कपड़े वापस आने पर 4-अंकों का OTP सत्यापित कर हैंडओवर होता है।",
-        calcTitle: "ऐप प्राइस कैलकुलेटर",
-        calcSub: "आसान प्रति-कपड़ा रेट: वॉशिंग / आयरन / ड्राई क्लीन ₹10, या ऑल-इन-वन प्रीमियम ₹20 प्रति कपड़ा।",
-        lblSvc: "लॉन्ड्री सेवा चुनें",
-        lblClothes: "कपड़ों की संख्या",
-        sumWash: "प्रति-कपड़ा रेट",
-        sumTot: "कुल वॉशिंग अनुमान",
-        fabTitle: "17+ फ़ैब्रिक और 13 भाषाएँ",
-        fabSub: "हर कपड़े के मटेरियल के हिसाब से सुरक्षित धुलाई और स्टीम प्रेस तापमान सेट किया जाता है:",
-        langTitle: "13-भाषाओं वाला वॉइस-असिस्टेड ऐप",
-        langDesc: "अंग्रेज़ी, हिन्दी, मराठी, गुजराती, तमिल, तेलुगु, कन्नड़, बंगाली, पंजाबी, उर्दू, अरबी, स्पैनिश व फ्रेंच।",
-        csBadge: "कमिंग सून (Coming Soon)",
-        csTitle: "ईबू लॉन्ड्री ऐप और डोरस्टेप सेवा — जल्द शुरू हो रही है",
-        csDesc: "अभी हमारा स्मार्ट वॉशिंग हब, राइडर ट्रैकिंग और 13-भाषाओं वाला मोबाइल ऐप लॉन्च के लिए तैयार हो रहा है। बुकिंग और रेटिंग लॉन्च के साथ लाइव होंगी।",
-        projContact: "संपर्क ईमेल",
-        footerTag: "स्मार्ट कपड़ा देखभाल, ₹10 सिंगल / ₹20 ऑल-इन-वन रेट और OTP-वेरीफ़ाइड डोरस्टेप डिलीवरी।"
-      }
-    };
-
-    let currentLang = "en";
-
-    function toggleLanguage() {
-      currentLang = currentLang === "en" ? "hi" : "en";
-      const dict = DICT[currentLang];
-      document.getElementById("langToggle").textContent = currentLang === "en" ? "View in Hindi" : "View in English";
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.innerHTML = dict[key];
-      });
-      recalc();
-    }
-
     function recalc() {
       const rate = Number(document.getElementById("svcSelect").value) || 10;
       const clothes = Math.max(1, Number(document.getElementById("clothInput").value) || 1);
       const total = clothes * rate;
-
-      const rateEl = document.getElementById("outRate");
-      if (rateEl) rateEl.textContent = currentLang === "hi" ? `₹${rate} / कपड़ा` : `₹${rate} / cloth`;
+      document.getElementById("outRate").textContent = `₹${rate} / cloth`;
       document.getElementById("outTotal").textContent = "₹" + total;
     }
     recalc();
 
-    // Scroll reveal observer for cards inside glass sheet
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
@@ -1380,7 +1372,6 @@
     }, { threshold: 0.1 });
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
-    // Interactive drag-to-spin on 360 carousel
     const orbitViewport = document.getElementById("orbitViewport");
     const orbitRing = document.getElementById("orbitRing");
     if (orbitViewport && orbitRing) {
