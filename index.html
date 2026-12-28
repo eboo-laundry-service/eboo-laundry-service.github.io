@@ -87,23 +87,37 @@
       box-shadow: 0 0 10px #38bdf8;
     }
 
-    /* Clean Foreground Showcase Wrapper */
+    /* Clean Normal 3D Floating Hero & Cards */
+    @keyframes floatHero {
+      0%, 100% { transform: translateY(0px) rotateX(0.6deg); }
+      50% { transform: translateY(-7px) rotateX(-0.6deg); }
+    }
+    @keyframes floatTile {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
     .page-main {
       position: relative;
       z-index: 10;
       padding: 40px 0 64px;
+      perspective: 1400px;
     }
 
-    /* Brand Hero Header */
+    /* Brand Hero Header — 3D Floating Glass Panel */
     .brand-rise-head {
       text-align: center;
       max-width: 860px;
       margin: 0 auto 36px;
       padding: 36px 24px;
-      border-radius: 26px;
-      background: rgba(15, 29, 62, 0.72);
-      border: 1px solid rgba(147, 197, 253, 0.28);
-      box-shadow: 0 22px 48px -18px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(22, 42, 88, 0.84) 0%, rgba(11, 22, 48, 0.90) 100%);
+      border: 1px solid rgba(147, 197, 253, 0.36);
+      box-shadow:
+        0 12px 0 rgba(10, 24, 58, 0.72),
+        0 32px 64px -18px rgba(2, 6, 23, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transform-style: preserve-3d;
+      animation: floatHero 6s ease-in-out infinite;
     }
     .pill-blue {
       display: inline-flex;
@@ -139,14 +153,15 @@
       gap: 12px;
     }
     .stat-glass {
-      background: rgba(30, 58, 138, 0.48);
-      border: 1px solid rgba(191, 219, 254, 0.35);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: transform 0.2s ease;
+      background: linear-gradient(160deg, rgba(37, 74, 168, 0.56), rgba(15, 32, 72, 0.74));
+      border: 1px solid rgba(191, 219, 254, 0.42);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 7px 0 rgba(12, 24, 54, 0.68), 0 18px 30px -12px rgba(2, 6, 23, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transform: translateZ(16px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
     }
-    .stat-glass:hover { transform: translateY(-4px); border-color: #7dd3fc; }
+    .stat-glass:hover { transform: translateY(-6px) translateZ(24px); border-color: #7dd3fc; }
     .stat-glass strong { display: block; font-size: 1.3rem; color: #fff; }
     .stat-glass span { font-size: 0.82rem; color: #bae6fd; }
 
@@ -173,88 +188,117 @@
     }
     .section-head p { color: #cbd5e1; font-size: 0.96rem; }
 
-    /* 360 Rotating Service Orbit inside Sheet */
-    @keyframes spin3DOrbit {
-      from { transform: rotateY(0deg); }
-      to { transform: rotateY(-360deg); }
-    }
+    /* 360 Rotating & Hand-Draggable Floating 3D Service Orbit */
     @keyframes ringTiltSpin {
       from { transform: rotateX(74deg) rotateZ(0deg); }
       to { transform: rotateX(74deg) rotateZ(360deg); }
     }
     .orbit-viewport {
-      height: 270px;
+      height: 286px;
       display: grid;
       place-items: center;
-      perspective: 1150px;
+      perspective: 1180px;
       position: relative;
       cursor: grab;
       user-select: none;
-      touch-action: pan-y;
+      -webkit-user-select: none;
+      touch-action: none;
+      animation: floatTile 5.5s ease-in-out infinite;
     }
     .orbit-viewport:active { cursor: grabbing; }
     .orbit-halo {
       position: absolute;
-      width: 330px;
-      height: 330px;
+      width: 340px;
+      height: 340px;
       border-radius: 50%;
-      border: 2px dashed rgba(125, 211, 252, 0.45);
-      box-shadow: 0 0 42px rgba(56, 189, 248, 0.25), inset 0 0 30px rgba(37, 99, 235, 0.25);
+      border: 2px dashed rgba(125, 211, 252, 0.48);
+      box-shadow: 0 0 48px rgba(56, 189, 248, 0.28), inset 0 0 32px rgba(37, 99, 235, 0.28);
       animation: ringTiltSpin 14s linear infinite;
       pointer-events: none;
     }
     .orbit-ring {
-      width: 215px;
-      height: 162px;
+      width: 222px;
+      height: 168px;
       position: relative;
       transform-style: preserve-3d;
-      animation: spin3DOrbit 16s linear infinite;
+      will-change: transform;
     }
-    .orbit-viewport:hover .orbit-ring { animation-play-state: paused; }
     .orbit-card {
       position: absolute;
       inset: 0;
       border-radius: 22px;
       padding: 18px;
-      background: linear-gradient(145deg, rgba(37, 99, 235, 0.88), rgba(2, 132, 199, 0.82));
-      border: 1px solid rgba(191, 219, 254, 0.6);
-      box-shadow: 0 18px 36px -12px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.90), rgba(2, 132, 199, 0.84));
+      border: 1px solid rgba(191, 219, 254, 0.65);
+      box-shadow: 0 8px 0 rgba(15, 38, 92, 0.72), 0 22px 42px -12px rgba(2, 6, 23, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.5);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      cursor: pointer;
     }
-    .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(200px); }
-    .orbit-card:nth-child(2) { transform: rotateY(90deg) translateZ(200px); }
-    .orbit-card:nth-child(3) { transform: rotateY(180deg) translateZ(200px); }
-    .orbit-card:nth-child(4) { transform: rotateY(270deg) translateZ(200px); background: linear-gradient(145deg, rgba(29, 78, 216, 0.94), rgba(14, 165, 233, 0.9)); }
+    .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(206px); }
+    .orbit-card:nth-child(2) { transform: rotateY(90deg) translateZ(206px); }
+    .orbit-card:nth-child(3) { transform: rotateY(180deg) translateZ(206px); }
+    .orbit-card:nth-child(4) { transform: rotateY(270deg) translateZ(206px); background: linear-gradient(145deg, rgba(29, 78, 216, 0.96), rgba(14, 165, 233, 0.92)); }
     .orbit-card strong { font-size: 1.45rem; color: #fff; }
     .orbit-card span { font-size: 0.82rem; color: #e0f2fe; }
+    .orbit-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .orbit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      background: linear-gradient(180deg, rgba(30, 58, 138, 0.85), rgba(15, 23, 42, 0.92));
+      color: #e0f2fe;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(8, 20, 48, 0.8), 0 10px 20px -8px rgba(2, 6, 23, 0.7);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .orbit-btn:hover { transform: translateY(-2px); border-color: #7dd3fc; color: #ffffff; }
+    .orbit-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(8, 20, 48, 0.8); }
 
-    /* Translucent 3D Cards inside Sheet */
-    .cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; perspective: 1100px; }
-    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    /* Translucent 3D Floating Cards */
+    .cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; perspective: 1200px; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; perspective: 1200px; }
 
     .glass-card {
-      background: rgba(15, 23, 42, 0.60);
-      border: 1px solid rgba(147, 197, 253, 0.32);
+      background: linear-gradient(160deg, rgba(18, 34, 72, 0.78) 0%, rgba(10, 20, 46, 0.88) 100%);
+      border: 1px solid rgba(147, 197, 253, 0.36);
       border-radius: 22px;
       padding: 22px;
       color: #f8fafc;
-      box-shadow: 0 6px 0 rgba(30, 58, 138, 0.45), 0 18px 34px -16px rgba(2, 6, 23, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background 0.22s ease;
+      box-shadow:
+        0 9px 0 rgba(12, 28, 66, 0.72),
+        0 24px 42px -14px rgba(2, 6, 23, 0.82),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.24s ease;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transform-style: preserve-3d;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
     .glass-card:hover {
-      transform: translateY(-7px);
       border-color: #7dd3fc;
-      background: rgba(15, 23, 42, 0.76);
+      box-shadow:
+        0 12px 0 rgba(14, 42, 98, 0.80),
+        0 32px 54px -14px rgba(2, 132, 199, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36);
     }
     .glass-card.featured {
       border: 2px solid #38bdf8;
@@ -480,28 +524,32 @@
           <div class="section-head">
             <div class="eyebrow">360° Interactive 3D Tiers</div>
             <h2>Spin Through Our App Pricing</h2>
-            <p>Drag left or right to spin, or hover to pause on any service tier</p>
+            <p>Swipe or drag the circle forward &amp; backward with your hand, or use the controls below</p>
           </div>
           <div class="orbit-viewport" id="orbitViewport">
             <div class="orbit-halo"></div>
             <div class="orbit-ring" id="orbitRing">
-              <div class="orbit-card">
+              <div class="orbit-card" data-angle="0">
                 <div><div style="font-size:1.5rem;margin-bottom:4px;">🧺</div><h3>Washing</h3><span>Deep Surf wash &amp; fold</span></div>
                 <strong>₹10 / cloth</strong>
               </div>
-              <div class="orbit-card">
+              <div class="orbit-card" data-angle="-90">
                 <div><div style="font-size:1.5rem;margin-bottom:4px;">💨</div><h3>Iron</h3><span>Crisp steam pressing</span></div>
                 <strong>₹10 / cloth</strong>
               </div>
-              <div class="orbit-card">
+              <div class="orbit-card" data-angle="-180">
                 <div><div style="font-size:1.5rem;margin-bottom:4px;">✨</div><h3>Dry Cleaning</h3><span>Solvent delicate care</span></div>
                 <strong>₹10 / cloth</strong>
               </div>
-              <div class="orbit-card">
+              <div class="orbit-card" data-angle="-270">
                 <div><div style="font-size:1.5rem;margin-bottom:4px;">👑</div><h3>All-in-One Trio</h3><span>Wash + Iron + Dry Clean</span></div>
                 <strong>₹20 / cloth</strong>
               </div>
             </div>
+          </div>
+          <div class="orbit-controls">
+            <button type="button" class="orbit-btn" id="orbitPrev" aria-label="Spin backward">← Spin Back</button>
+            <button type="button" class="orbit-btn" id="orbitNext" aria-label="Spin forward">Spin Next →</button>
           </div>
         </section>
 
@@ -699,24 +747,133 @@
     window.addEventListener("scroll", checkRevealFallback, { passive: true });
     checkRevealFallback();
 
+    // Smooth Continuous + Hand-Draggable 3D Orbit Circle (Inertia + Buttons + Click)
     const orbitViewport = document.getElementById("orbitViewport");
     const orbitRing = document.getElementById("orbitRing");
+    const orbitPrev = document.getElementById("orbitPrev");
+    const orbitNext = document.getElementById("orbitNext");
     if (orbitViewport && orbitRing) {
-      let dragging = false, startX = 0, manualAngle = 0;
+      let currentAngle = 0;
+      let targetAngle = null;
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let lastX = 0;
+      let velocity = 0;
+      let lastInteractionAt = 0;
+      let hovered = false;
+
+      function stepOrbit() {
+        const now = performance.now();
+        if (dragging) {
+          // user hand directly controls angle
+        } else if (targetAngle !== null) {
+          const diff = targetAngle - currentAngle;
+          currentAngle += diff * 0.14;
+          if (Math.abs(diff) < 0.25) {
+            currentAngle = targetAngle;
+            targetAngle = null;
+          }
+        } else if (Math.abs(velocity) > 0.04) {
+          currentAngle += velocity;
+          velocity *= 0.93;
+        } else if (!hovered && (now - lastInteractionAt > 1400)) {
+          currentAngle -= 0.28;
+        }
+        orbitRing.style.transform = `rotateY(${currentAngle.toFixed(2)}deg)`;
+        requestAnimationFrame(stepOrbit);
+      }
+      requestAnimationFrame(stepOrbit);
+
+      orbitViewport.addEventListener("pointerenter", () => { hovered = true; });
+      orbitViewport.addEventListener("pointerleave", () => { hovered = false; });
+
       orbitViewport.addEventListener("pointerdown", (e) => {
         dragging = true;
+        moved = false;
+        targetAngle = null;
         startX = e.clientX;
-        orbitRing.style.animation = "none";
+        lastX = e.clientX;
+        velocity = 0;
+        lastInteractionAt = performance.now();
+        if (orbitViewport.setPointerCapture) {
+          try { orbitViewport.setPointerCapture(e.pointerId); } catch (_) {}
+        }
       });
-      window.addEventListener("pointermove", (e) => {
+
+      orbitViewport.addEventListener("pointermove", (e) => {
         if (!dragging) return;
-        const dx = e.clientX - startX;
-        startX = e.clientX;
-        manualAngle += dx * 0.6;
-        orbitRing.style.transform = `rotateY(${manualAngle}deg)`;
+        const dx = e.clientX - lastX;
+        if (Math.abs(e.clientX - startX) > 4) moved = true;
+        lastX = e.clientX;
+        const delta = dx * 0.58;
+        currentAngle += delta;
+        velocity = delta * 0.85;
+        lastInteractionAt = performance.now();
       });
-      window.addEventListener("pointerup", () => { dragging = false; });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        lastInteractionAt = performance.now();
+        if (orbitViewport.releasePointerCapture) {
+          try { orbitViewport.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+      orbitViewport.addEventListener("pointerup", endDrag);
+      orbitViewport.addEventListener("pointercancel", endDrag);
+
+      // Horizontal mouse-wheel / trackpad swipe on circle
+      orbitViewport.addEventListener("wheel", (e) => {
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) > 1) {
+          e.preventDefault();
+          targetAngle = null;
+          velocity = -delta * 0.16;
+          lastInteractionAt = performance.now();
+        }
+      }, { passive: false });
+
+      if (orbitPrev) {
+        orbitPrev.addEventListener("click", () => {
+          velocity = 0;
+          targetAngle = Math.round((currentAngle + 90) / 90) * 90;
+          lastInteractionAt = performance.now();
+        });
+      }
+      if (orbitNext) {
+        orbitNext.addEventListener("click", () => {
+          velocity = 0;
+          targetAngle = Math.round((currentAngle - 90) / 90) * 90;
+          lastInteractionAt = performance.now();
+        });
+      }
+
+      document.querySelectorAll(".orbit-card[data-angle]").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (moved) return;
+          const base = Number(card.getAttribute("data-angle")) || 0;
+          const turns = Math.round((currentAngle - base) / 360);
+          targetAngle = base + turns * 360;
+          velocity = 0;
+          lastInteractionAt = performance.now();
+        });
+      });
     }
+
+    // Interactive 3D Floating Card Tilt on Hover/Move
+    document.querySelectorAll(".glass-card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `translateY(-8px) rotateX(${(-py * 8).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+      });
+    });
   </script>
 </body>
 </html>
