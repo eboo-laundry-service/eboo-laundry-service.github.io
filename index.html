@@ -259,6 +259,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
     .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(200px); }
     .orbit-card:nth-child(2) { transform: rotateY(90deg) translateZ(200px); }
@@ -283,6 +285,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
     .glass-card:hover {
       transform: translateY(-7px);
@@ -1096,7 +1100,7 @@
         const m = new THREE.Mesh(geo, mat);
         m.scale.set(1.15, 0.72, 1.0);
         drumGroup.add(m);
-        clothItems.push({ mesh: m, angle: idx * 1.25, radius: 0.42 + (idx % 2) * 0.14, zBase: -0.55 + idx * 0.25, phase: idx * 0.12 });
+        clothItems.push({ mesh: m, angle: idx * 1.25, radius: 0.38 + (idx % 2) * 0.14, zBase: -0.78 + idx * 0.17, phase: idx * 0.12 });
       });
 
       // 4. Surf Powder & White Cloud Suds Particle System inside Drum
@@ -1267,14 +1271,14 @@
         if (t < 0.24) {
           // 1. Inside Drum: Clothes fall & tumble inside stainless-steel drum
           const p = t / 0.24;
-          camera.position.set(0, -0.05, 0.28);
+          camera.position.set(0, -0.04, 0.86);
           camera.lookAt(0, -0.08, -1.6);
           clothesProg = p;
           phaseIdx = 0;
         } else if (t < 0.48) {
           // 2. Surf powder & white suds pour onto clothes inside drum
           const p = (t - 0.24) / 0.24;
-          camera.position.set(0, -0.05, 0.28);
+          camera.position.set(0, -0.04, 0.86);
           camera.lookAt(0, -0.08, -1.6);
           clothesProg = 1;
           surfAlpha = Math.sin(p * Math.PI);
@@ -1284,7 +1288,7 @@
           // 3. Swirling ocean water + Camera flies REVERSE backward out of drum + Door swings shut!
           const p = (t - 0.48) / 0.36;
           const ease = p * p * (3 - 2 * p);
-          camera.position.set(ease * 1.45, -0.05 + ease * 0.42, 0.28 + ease * 4.55);
+          camera.position.set(ease * 1.45, -0.04 + ease * 0.41, 0.86 + ease * 3.97);
           camera.lookAt(0, -0.05, -0.4);
           const doorCloseP = Math.max(0, Math.min(1, (p - 0.48) / 0.44));
           const doorEase = doorCloseP * doorCloseP * (3 - 2 * doorCloseP);
@@ -1322,7 +1326,7 @@
           const lp = Math.max(0, Math.min(1, (clothesProg - c.phase) / (1 - c.phase * 0.5)));
           c.mesh.visible = lp > 0.02;
           const a = c.angle + elapsed * 0.0022;
-          c.mesh.position.set(Math.cos(a) * c.radius * lp, Math.sin(a) * c.radius * lp, THREE.MathUtils.lerp(1.4, c.zBase, lp));
+          c.mesh.position.set(Math.cos(a) * c.radius * lp, Math.sin(a) * c.radius * lp, THREE.MathUtils.lerp(0.32, c.zBase, lp));
           c.mesh.rotation.x += 0.022;
           c.mesh.rotation.y += 0.018;
         });
@@ -1361,16 +1365,30 @@
     }
     recalc();
 
+    const revealEls = Array.from(document.querySelectorAll(".reveal"));
+    function checkRevealFallback() {
+      const limit = window.innerHeight + 140;
+      revealEls.forEach((el, idx) => {
+        if (el.classList.contains("in-view")) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= limit) {
+          el.style.transitionDelay = `${(idx % 4) * 55}ms`;
+          el.classList.add("in-view");
+        }
+      });
+    }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
-          entry.target.style.transitionDelay = `${(idx % 4) * 65}ms`;
+          entry.target.style.transitionDelay = `${(idx % 4) * 55}ms`;
           entry.target.classList.add("in-view");
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.1 });
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    }, { threshold: 0.01, rootMargin: "140px 0px" });
+    revealEls.forEach((el) => observer.observe(el));
+    window.addEventListener("scroll", checkRevealFallback, { passive: true });
+    checkRevealFallback();
 
     const orbitViewport = document.getElementById("orbitViewport");
     const orbitRing = document.getElementById("orbitRing");
