@@ -804,52 +804,103 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.12;
+      const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x164194);
-      scene.fog = new THREE.FogExp2(0x1d4ed8, 0.042);
+      scene.background = new THREE.Color(0x134294);
+      scene.fog = new THREE.FogExp2(0x1d4ed8, 0.025);
 
-      const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.08, 60);
+      const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.08, 80);
 
-      // Synthetic Studio Environment Map (makes stainless steel & chrome look genuinely metallic!)
+      // Rich Sky Dome Gradient Backdrop (Zenith Cobalt -> Airy Sky Horizon Mist)
+      const skyGeo = new THREE.SphereGeometry(55, 32, 24);
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {},
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            float h = clamp(normalize(vWorldPos).y * 0.5 + 0.5, 0.0, 1.0);
+            vec3 horizon = vec3(0.46, 0.74, 0.98);
+            vec3 midSky = vec3(0.11, 0.35, 0.74);
+            vec3 zenith = vec3(0.02, 0.11, 0.32);
+            vec3 col = mix(horizon, midSky, smoothstep(0.32, 0.62, h));
+            col = mix(col, zenith, smoothstep(0.62, 0.95, h));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+      // Studio Softbox HDR-like Environment Map (gives realistic specular reflections on brushed titanium, chrome & glass!)
       function buildStudioEnvMap() {
         const pmrem = new THREE.PMREMGenerator(renderer);
         const envScene = new THREE.Scene();
-        envScene.background = new THREE.Color(0x1e3a8a);
-        const keyPanel = new THREE.Mesh(
-          new THREE.PlaneGeometry(14, 8),
+        envScene.background = new THREE.Color(0x1b3c78);
+        const overheadSoftbox = new THREE.Mesh(
+          new THREE.PlaneGeometry(18, 12),
           new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
         );
-        keyPanel.position.set(4, 6, 6);
-        keyPanel.lookAt(0, 0, 0);
-        envScene.add(keyPanel);
-        const rimPanel = new THREE.Mesh(
-          new THREE.PlaneGeometry(12, 10),
-          new THREE.MeshBasicMaterial({ color: 0x7dd3fc, side: THREE.DoubleSide })
+        overheadSoftbox.position.set(2, 8, 5);
+        overheadSoftbox.lookAt(0, 0, 0);
+        envScene.add(overheadSoftbox);
+
+        const leftStrip = new THREE.Mesh(
+          new THREE.PlaneGeometry(5, 14),
+          new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide })
         );
-        rimPanel.position.set(-7, 2, -2);
-        rimPanel.lookAt(0, 0, 0);
-        envScene.add(rimPanel);
-        const envTex = pmrem.fromScene(envScene, 0.04).texture;
+        leftStrip.position.set(-8, 2, 4);
+        leftStrip.lookAt(0, 0, 0);
+        envScene.add(leftStrip);
+
+        const rightFill = new THREE.Mesh(
+          new THREE.PlaneGeometry(10, 12),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+        );
+        rightFill.position.set(8, 2, -2);
+        rightFill.lookAt(0, 0, 0);
+        envScene.add(rightFill);
+
+        const groundBounce = new THREE.Mesh(
+          new THREE.PlaneGeometry(22, 22),
+          new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide })
+        );
+        groundBounce.position.set(0, -7, 0);
+        groundBounce.lookAt(0, 0, 0);
+        envScene.add(groundBounce);
+
+        const envTex = pmrem.fromScene(envScene, 0.03).texture;
         pmrem.dispose();
         return envTex;
       }
       scene.environment = buildStudioEnvMap();
 
-      // Studio Three-Point Lighting
-      scene.add(new THREE.AmbientLight(0xdbeafe, 0.7));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-      keyLight.position.set(4.5, 6.5, 6.0);
+      // Studio Three-Point + Electric-Blue Rim Lighting (matching reference photo lighting!)
+      scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x1e3a8a, 0.85));
+      const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
+      keyLight.position.set(5.5, 7.5, 7.0);
       scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
-      rimLight.position.set(-5, 2, -3);
+      const fillLight = new THREE.DirectionalLight(0xbae6fd, 1.25);
+      fillLight.position.set(-6.0, 2.5, 4.5);
+      scene.add(fillLight);
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.55);
+      rimLight.position.set(-3.5, 4.0, -5.5);
       scene.add(rimLight);
-      const drumInternalLight = new THREE.PointLight(0x93c5fd, 2.8, 6);
-      drumInternalLight.position.set(0, 0.4, 0.2);
+      const drumInternalLight = new THREE.PointLight(0xe0f2fe, 2.6, 5.5);
+      drumInternalLight.position.set(0, 0.35, -0.3);
       scene.add(drumInternalLight);
 
-      // Procedural High-Res Perforated Brushed Stainless Steel Texture + Bump Map
+      // 1. Fine Realistic Brushed Stainless-Steel Micro-Dimple Drum Texture
       function makeStainlessTextures() {
         const c = document.createElement("canvas");
         c.width = 1024;
@@ -861,38 +912,49 @@
         b.height = 512;
         const bg = b.getContext("2d");
 
-        // Brushed steel horizontal grain
         const grad = g.createLinearGradient(0, 0, 1024, 512);
-        grad.addColorStop(0, "#cbd5e1");
-        grad.addColorStop(0.5, "#e2e8f0");
-        grad.addColorStop(1, "#94a3b8");
+        grad.addColorStop(0, "#b8c4d4");
+        grad.addColorStop(0.35, "#dce4ee");
+        grad.addColorStop(0.68, "#c2cedc");
+        grad.addColorStop(1, "#9aa8ba");
         g.fillStyle = grad;
         g.fillRect(0, 0, 1024, 512);
-        bg.fillStyle = "#b0b0b0";
+        bg.fillStyle = "#b8b8b8";
         bg.fillRect(0, 0, 1024, 512);
 
-        for (let y = 0; y < 512; y += 2) {
-          g.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.08)";
+        for (let y = 0; y < 512; y++) {
+          const alpha = (Math.sin(y * 1.7) * 0.5 + 0.5) * 0.06;
+          g.fillStyle = y % 2 === 0 ? `rgba(255,255,255,${alpha})` : `rgba(15,23,42,${alpha})`;
           g.fillRect(0, y, 1024, 1);
         }
 
-        // Staggered perforated honeycomb steel holes
-        const cols = 36, rows = 14;
+        const cols = 48, rows = 20;
         const dx = 1024 / cols, dy = 512 / rows;
         for (let r = 0; r < rows; r++) {
           for (let col = 0; col < cols; col++) {
             const cx = (col + (r % 2) * 0.5) * dx;
             const cy = (r + 0.5) * dy;
+
+            const dimple = g.createRadialGradient(cx - 1.2, cy - 1.2, 1.5, cx, cy, 5.2);
+            dimple.addColorStop(0, "rgba(15,23,42,0.28)");
+            dimple.addColorStop(0.65, "rgba(255,255,255,0.22)");
+            dimple.addColorStop(1, "rgba(255,255,255,0)");
+            g.fillStyle = dimple;
             g.beginPath();
-            g.arc(cx, cy, 5.4, 0, Math.PI * 2);
-            g.fillStyle = "#09111f";
+            g.arc(cx, cy, 5.2, 0, Math.PI * 2);
             g.fill();
-            g.strokeStyle = "#ffffff";
-            g.lineWidth = 1.2;
-            g.stroke();
+
+            g.beginPath();
+            g.arc(cx, cy, 2.2, 0, Math.PI * 2);
+            g.fillStyle = "#0b1322";
+            g.fill();
 
             bg.beginPath();
-            bg.arc(cx, cy, 5.8, 0, Math.PI * 2);
+            bg.arc(cx, cy, 4.4, 0, Math.PI * 2);
+            bg.fillStyle = "#3a3a3a";
+            bg.fill();
+            bg.beginPath();
+            bg.arc(cx, cy, 2.2, 0, Math.PI * 2);
             bg.fillStyle = "#000000";
             bg.fill();
           }
@@ -900,31 +962,199 @@
         const map = new THREE.CanvasTexture(c);
         map.wrapS = THREE.RepeatWrapping;
         map.wrapT = THREE.RepeatWrapping;
+        map.anisotropy = maxAniso;
         const bumpMap = new THREE.CanvasTexture(b);
         bumpMap.wrapS = THREE.RepeatWrapping;
         bumpMap.wrapT = THREE.RepeatWrapping;
+        bumpMap.anisotropy = maxAniso;
         return { map, bumpMap };
       }
       const steelTex = makeStainlessTextures();
 
-      // Procedural Soft White Fluffy Cloud Texture for Sky Background & Foam Sprites
-      function makeCloudTexture() {
+      // 2. Brushed Titanium-Silver Metallic Cabinet Texture (matches uploaded reference photos!)
+      function makeCabinetMetalTexture() {
+        const c = document.createElement("canvas");
+        c.width = 1024;
+        c.height = 1024;
+        const g = c.getContext("2d");
+        const grad = g.createLinearGradient(0, 0, 1024, 1024);
+        grad.addColorStop(0, "#d8e2ef");
+        grad.addColorStop(0.42, "#b8c7da");
+        grad.addColorStop(0.75, "#94a6be");
+        grad.addColorStop(1, "#cbd5e1");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 1024, 1024);
+        for (let y = 0; y < 1024; y++) {
+          g.fillStyle = y % 2 === 0 ? "rgba(255,255,255,0.045)" : "rgba(15,23,42,0.035)";
+          g.fillRect(0, y, 1024, 1);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const cabinetTex = makeCabinetMetalTexture();
+
+      // 3. Exact Photo-Matched Control Fascia Texture (Brushed Drawer + Flanking Glow Dashes + Obsidian LED Display + 4 Buttons)
+      function makeControlPanelTexture() {
+        const c = document.createElement("canvas");
+        c.width = 2048;
+        c.height = 384;
+        const g = c.getContext("2d");
+
+        const bgGrad = g.createLinearGradient(0, 0, 2048, 384);
+        bgGrad.addColorStop(0, "#cfd9e6");
+        bgGrad.addColorStop(0.5, "#aebed3");
+        bgGrad.addColorStop(1, "#8ea0b8");
+        g.fillStyle = bgGrad;
+        g.fillRect(0, 0, 2048, 384);
+        for (let y = 0; y < 384; y += 2) {
+          g.fillStyle = y % 4 === 0 ? "rgba(255,255,255,0.05)" : "rgba(15,23,42,0.04)";
+          g.fillRect(0, y, 2048, 1);
+        }
+
+        g.fillStyle = "rgba(15,23,42,0.45)";
+        g.fillRect(0, 0, 2048, 5);
+        g.fillRect(0, 377, 2048, 7);
+
+        // LEFT: Detergent Dispenser Drawer with Recessed Dark Chrome Top Handle Slot + Seam Border
+        g.strokeStyle = "#334155";
+        g.lineWidth = 5;
+        g.strokeRect(24, 24, 610, 332);
+        const dGrad = g.createLinearGradient(26, 26, 26, 354);
+        dGrad.addColorStop(0, "#e2e8f0");
+        dGrad.addColorStop(0.4, "#cbd5e1");
+        dGrad.addColorStop(1, "#94a3b8");
+        g.fillStyle = dGrad;
+        g.fillRect(27, 27, 604, 326);
+        g.fillStyle = "#0f172a";
+        g.beginPath();
+        g.roundRect(42, 62, 574, 34, 8);
+        g.fill();
+        g.fillStyle = "#64748b";
+        g.fillRect(48, 66, 562, 5);
+        g.fillStyle = "#0f172a";
+        g.font = "800 30px Inter, sans-serif";
+        g.fillText("EBOO", 52, 165);
+        g.fillStyle = "#334155";
+        g.font = "600 18px Inter, sans-serif";
+        g.fillText("INVERTER DIRECT DRIVE", 52, 198);
+
+        // CENTER: Left & Right Horizontal Illuminated Indicator Bars flanking the 3D Rotary Dial (exact photo layout!)
+        for (let row = 0; row < 5; row++) {
+          const y = 78 + row * 54;
+          const activeLeft = row === 1;
+          const activeRight = row === 2;
+          g.fillStyle = activeLeft ? "#38bdf8" : "#e2e8f0";
+          g.shadowColor = activeLeft ? "#38bdf8" : "rgba(255,255,255,0.4)";
+          g.shadowBlur = activeLeft ? 14 : 4;
+          g.beginPath();
+          g.roundRect(708, y, 74, 16, 8);
+          g.fill();
+          g.fillStyle = activeRight ? "#38bdf8" : "#e2e8f0";
+          g.shadowColor = activeRight ? "#38bdf8" : "rgba(255,255,255,0.4)";
+          g.shadowBlur = activeRight ? 14 : 4;
+          g.beginPath();
+          g.roundRect(1224, y, 74, 16, 8);
+          g.fill();
+        }
+        g.shadowBlur = 0;
+
+        // RIGHT: Obsidian Smoked Glass LED Panel + 4 Metallic Rectangular Tactile Buttons Beneath
+        g.fillStyle = "#040812";
+        g.strokeStyle = "#334155";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.roundRect(1372, 26, 646, 330, 14);
+        g.fill();
+        g.stroke();
+
+        g.fillStyle = "#081224";
+        g.strokeStyle = "rgba(56,189,248,0.48)";
+        g.lineWidth = 2.5;
+        g.beginPath();
+        g.roundRect(1406, 46, 578, 198, 12);
+        g.fill();
+        g.stroke();
+
+        g.shadowColor = "#38bdf8";
+        g.shadowBlur = 16;
+        g.fillStyle = "#7dd3fc";
+        g.font = "800 94px monospace";
+        g.fillText("0:42", 1446, 152);
+        g.shadowBlur = 0;
+
+        g.fillStyle = "#bae6fd";
+        g.font = "700 24px Inter, sans-serif";
+        g.fillText("40°C   1200 RPM   ALL-IN-1", 1446, 212);
+
+        [1825, 1875, 1925].forEach((bx, bi) => {
+          g.beginPath();
+          g.arc(bx, 112, 11, 0, Math.PI * 2);
+          g.fillStyle = bi === 0 ? "#38bdf8" : "#1e3a8a";
+          g.fill();
+        });
+
+        for (let b = 0; b < 4; b++) {
+          const bx = 1416 + b * 142;
+          const btnGrad = g.createLinearGradient(bx, 268, bx, 326);
+          btnGrad.addColorStop(0, "#cbd5e1");
+          btnGrad.addColorStop(0.5, "#94a3b8");
+          btnGrad.addColorStop(1, "#475569");
+          g.fillStyle = btnGrad;
+          g.beginPath();
+          g.roundRect(bx, 268, 116, 56, 8);
+          g.fill();
+          g.fillStyle = b === 3 ? "#38bdf8" : "#e2e8f0";
+          g.fillRect(bx + 34, 292, 48, 6);
+        }
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+      const fasciaTex = makeControlPanelTexture();
+
+      // 4. Organic Woven Cloth Swatch Texture
+      function makeClothTexture(baseHex, accentHex) {
         const c = document.createElement("canvas");
         c.width = 256;
         c.height = 256;
         const g = c.getContext("2d");
+        g.fillStyle = baseHex;
+        g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = accentHex;
+        g.lineWidth = 1;
+        for (let i = 0; i < 256; i += 4) {
+          g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
+          g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(3, 3);
+        return t;
+      }
+
+      // 5. Realistic Multi-Lobe Sunlit Cumulus Cloud Texture
+      function makeCloudTexture() {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 384;
+        const g = c.getContext("2d");
         const puffs = [
-          [128, 128, 92, 0.45],
-          [88, 134, 62, 0.55],
-          [168, 132, 64, 0.52],
-          [124, 96, 68, 0.6],
-          [104, 152, 54, 0.38],
-          [152, 152, 52, 0.35]
+          [256, 170, 128, "rgba(255,255,255,0.70)"],
+          [175, 198, 96,  "rgba(255,255,255,0.64)"],
+          [336, 196, 102, "rgba(255,255,255,0.62)"],
+          [214, 134, 86,  "rgba(255,255,255,0.74)"],
+          [296, 138, 84,  "rgba(255,255,255,0.70)"],
+          [128, 224, 74,  "rgba(235,245,255,0.48)"],
+          [384, 224, 74,  "rgba(235,245,255,0.46)"],
+          [256, 240, 145, "rgba(191,219,254,0.34)"]
         ];
-        puffs.forEach(([x, y, r, a]) => {
-          const rg = g.createRadialGradient(x, y, r * 0.1, x, y, r);
-          rg.addColorStop(0, `rgba(255,255,255,${a})`);
-          rg.addColorStop(0.55, `rgba(240,248,255,${a * 0.55})`);
+        puffs.forEach(([x, y, r, col]) => {
+          const rg = g.createRadialGradient(x, y - r * 0.14, r * 0.08, x, y, r);
+          rg.addColorStop(0, col);
+          rg.addColorStop(0.58, col.replace(/[\d.]+\)$/, "0.28)"));
           rg.addColorStop(1, "rgba(255,255,255,0)");
           g.fillStyle = rg;
           g.beginPath();
@@ -940,36 +1170,36 @@
       // =====================================================================
       const cloudGroup = new THREE.Group();
       const cloudSprites = [];
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 28; i++) {
         const mat = new THREE.SpriteMaterial({
           map: cloudTex,
           transparent: true,
-          opacity: 0.55 + Math.random() * 0.32,
+          opacity: 0.62 + Math.random() * 0.30,
           depthWrite: false
         });
         const sp = new THREE.Sprite(mat);
-        const side = i % 2 === 0 ? -1 : 1;
+        const side = i % 3 === 0 ? -1 : (i % 3 === 1 ? 1 : 0);
         sp.position.set(
-          side * (2.6 + Math.random() * 6.5) + (Math.random() - 0.5) * 3,
-          -1.8 + Math.random() * 5.2,
-          -5.5 - Math.random() * 7.5
+          side * (3.0 + Math.random() * 7.5) + (Math.random() - 0.5) * 4.5,
+          -2.4 + Math.random() * 6.2,
+          -6.5 - Math.random() * 9.0
         );
-        const sc = 3.8 + Math.random() * 4.5;
-        sp.scale.set(sc * 1.45, sc, 1);
+        const sc = 4.6 + Math.random() * 5.6;
+        sp.scale.set(sc * 1.55, sc * 1.15, 1);
         cloudGroup.add(sp);
-        cloudSprites.push({ sp, baseX: sp.position.x, speed: 0.14 + Math.random() * 0.22, offset: Math.random() * 10 });
+        cloudSprites.push({ sp, baseX: sp.position.x, speed: 0.12 + Math.random() * 0.2, offset: Math.random() * 10 });
       }
       scene.add(cloudGroup);
 
       // =====================================================================
-      // TRUE 3D REALISTIC FRONT-LOAD WASHING MACHINE ASSEMBLY
+      // TRUE 3D PHOTOREALISTIC BRUSHED TITANIUM WASHING MACHINE ASSEMBLY
       // =====================================================================
       const washerGroup = new THREE.Group();
       scene.add(washerGroup);
 
-      // 1. Rounded Metallic Cabinet (with circular cutout for the drum porthole!)
+      // 1. Brushed Titanium-Silver Cabinet Body (with circular porthole cutout!)
       const cabShape = new THREE.Shape();
-      const cw = 1.42, ch = 1.84, rad = 0.18;
+      const cw = 1.44, ch = 1.88, rad = 0.08;
       cabShape.moveTo(-cw + rad, -ch);
       cabShape.lineTo(cw - rad, -ch);
       cabShape.quadraticCurveTo(cw, -ch, cw, -ch + rad);
@@ -981,84 +1211,156 @@
       cabShape.quadraticCurveTo(-cw, -ch, -cw + rad, -ch);
 
       const holePath = new THREE.Path();
-      holePath.absarc(0, -0.08, 0.94, 0, Math.PI * 2, true);
+      holePath.absarc(0, -0.14, 0.94, 0, Math.PI * 2, true);
       cabShape.holes.push(holePath);
 
       const cabinetGeo = new THREE.ExtrudeGeometry(cabShape, {
-        depth: 2.35,
+        depth: 2.38,
         bevelEnabled: true,
-        bevelThickness: 0.06,
-        bevelSize: 0.05,
+        bevelThickness: 0.045,
+        bevelSize: 0.04,
         bevelSegments: 5,
-        curveSegments: 48
+        curveSegments: 56
       });
-      // Center depth so front face sits at z = +1.18 and drum sits inside z = -1.15..+1.15
-      cabinetGeo.translate(0, 0, -2.35);
+      cabinetGeo.translate(0, 0, -2.38);
 
-      const cabinetMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        metalness: 0.68,
-        roughness: 0.24
+      const cabinetMat = new THREE.MeshPhysicalMaterial({
+        map: cabinetTex,
+        color: 0xdce6f2,
+        metalness: 0.72,
+        roughness: 0.24,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.16,
+        envMapIntensity: 1.55
       });
       const cabinetMesh = new THREE.Mesh(cabinetGeo, cabinetMat);
       washerGroup.add(cabinetMesh);
 
-      // Top glossy dark-blue/black control fascia + detergent drawer + chrome dial + LED display
-      const fascia = new THREE.Mesh(
-        new THREE.BoxGeometry(2.74, 0.44, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.16 })
+      const topLid = new THREE.Mesh(
+        new THREE.BoxGeometry(2.96, 0.09, 2.48),
+        new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, metalness: 0.68, roughness: 0.22, clearcoat: 0.75 })
       );
-      fascia.position.set(0, 1.48, 0.04);
-      washerGroup.add(fascia);
+      topLid.position.set(0, 1.92, -1.19);
+      washerGroup.add(topLid);
 
-      const drawer = new THREE.Mesh(
-        new THREE.BoxGeometry(0.76, 0.30, 0.09),
-        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.55, roughness: 0.28 })
+      const ribMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.26 });
+      [-1.47, 1.47].forEach((sx) => {
+        const frontRib = new THREE.Mesh(new THREE.BoxGeometry(0.03, 3.35, 0.07), ribMat);
+        frontRib.position.set(sx, -0.04, -0.58);
+        washerGroup.add(frontRib);
+        const backRib = new THREE.Mesh(new THREE.BoxGeometry(0.03, 3.35, 0.07), ribMat);
+        backRib.position.set(sx, -0.04, -1.78);
+        washerGroup.add(backRib);
+        const ringRib = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 12, 48), ribMat);
+        ringRib.rotation.y = Math.PI / 2;
+        ringRib.position.set(sx, -0.14, -1.18);
+        washerGroup.add(ringRib);
+      });
+
+      const drainFlap = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.42, 0.025),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.28 })
       );
-      drawer.position.set(-0.88, 1.48, 0.05);
-      washerGroup.add(drawer);
+      drainFlap.position.set(-1.05, -1.48, 0.04);
+      washerGroup.add(drainFlap);
 
-      const dial = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14, 0.15, 0.08, 32),
-        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.9, roughness: 0.14 })
+      const fasciaMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.86, 0.54, 0.07),
+        new THREE.MeshPhysicalMaterial({
+          map: fasciaTex,
+          roughness: 0.14,
+          metalness: 0.42,
+          clearcoat: 0.9,
+          clearcoatRoughness: 0.08,
+          envMapIntensity: 1.65
+        })
       );
-      dial.rotation.x = Math.PI / 2;
-      dial.position.set(0, 1.48, 0.08);
-      washerGroup.add(dial);
+      fasciaMesh.position.set(0, 1.54, 0.04);
+      washerGroup.add(fasciaMesh);
 
-      const ledScreen = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.66, 0.18),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      const dialGroup = new THREE.Group();
+      dialGroup.position.set(-0.02, 1.54, 0.085);
+      const dialGlowRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.185, 0.014, 16, 48),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.8 })
       );
-      ledScreen.position.set(0.86, 1.48, 0.086);
-      washerGroup.add(ledScreen);
+      dialGlowRing.position.z = -0.02;
+      dialGroup.add(dialGlowRing);
 
-      // Dark rubber gasket seal + outer chrome bezel around porthole
+      const dialRim = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.165, 0.175, 0.10, 48),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.96, roughness: 0.1, envMapIntensity: 2.0 })
+      );
+      dialRim.rotation.x = Math.PI / 2;
+      dialGroup.add(dialRim);
+
+      const dialFace = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.13, 0.13, 0.106, 40),
+        new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.18, clearcoat: 0.8 })
+      );
+      dialFace.rotation.x = Math.PI / 2;
+      dialGroup.add(dialFace);
+
+      const dialMarker = new THREE.Mesh(
+        new THREE.BoxGeometry(0.018, 0.055, 0.112),
+        new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+      );
+      dialMarker.position.set(0.048, 0.05, 0);
+      dialMarker.rotation.z = -0.7;
+      dialGroup.add(dialMarker);
+      washerGroup.add(dialGroup);
+
+      const footGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.12, 24);
+      const footMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.4 });
+      [[-1.18, -1.96, -0.22], [1.18, -1.96, -0.22], [-1.18, -1.96, -2.14], [1.18, -1.96, -2.14]].forEach(([fx, fy, fz]) => {
+        const foot = new THREE.Mesh(footGeo, footMat);
+        foot.position.set(fx, fy, fz);
+        washerGroup.add(foot);
+      });
+
+      const gasketPts = [
+        new THREE.Vector2(0.92, -0.18),
+        new THREE.Vector2(0.96, -0.10),
+        new THREE.Vector2(0.89, -0.02),
+        new THREE.Vector2(0.95, 0.05),
+        new THREE.Vector2(1.01, 0.02),
+        new THREE.Vector2(0.98, -0.14)
+      ];
+      const gasketGeo = new THREE.LatheGeometry(gasketPts, 64);
+      gasketGeo.rotateX(Math.PI / 2);
       const gasket = new THREE.Mesh(
-        new THREE.TorusGeometry(0.94, 0.075, 24, 64),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.1 })
+        gasketGeo,
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78, metalness: 0.08, side: THREE.DoubleSide })
       );
-      gasket.position.set(0, -0.08, 0.02);
+      gasket.position.set(0, -0.14, 0.02);
       washerGroup.add(gasket);
 
-      const chromeOuterRing = new THREE.Mesh(
-        new THREE.TorusGeometry(1.03, 0.055, 24, 64),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.12 })
+      const blueDoorHalo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.97, 0.028, 20, 64),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 2.0, roughness: 0.1 })
       );
-      chromeOuterRing.position.set(0, -0.08, 0.06);
+      blueDoorHalo.position.set(0, -0.14, 0.075);
+      washerGroup.add(blueDoorHalo);
+
+      const chromeOuterRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.02, 0.045, 24, 64),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.98, roughness: 0.08, envMapIntensity: 2.1 })
+      );
+      chromeOuterRing.position.set(0, -0.14, 0.06);
       washerGroup.add(chromeOuterRing);
 
-      // 2. Rotating Perforated Stainless-Steel Inner Drum + 3 Lifters + Back Spinner Plate
+      // 2. Rotating Micro-Dimpled Stainless-Steel Inner Drum + 3 Wave Lifters + Sleek Back Plate
       const drumGroup = new THREE.Group();
-      drumGroup.position.set(0, -0.08, -1.08);
+      drumGroup.position.set(0, -0.14, -1.10);
       washerGroup.add(drumGroup);
 
       const drumMat = new THREE.MeshStandardMaterial({
         map: steelTex.map,
         bumpMap: steelTex.bumpMap,
-        bumpScale: 0.035,
-        metalness: 0.88,
-        roughness: 0.25,
+        bumpScale: 0.024,
+        metalness: 0.9,
+        roughness: 0.22,
+        envMapIntensity: 1.5,
         side: THREE.BackSide
       });
       const drumCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 2.15, 64, 1, true), drumMat);
@@ -1067,49 +1369,75 @@
 
       const backPlate = new THREE.Mesh(
         new THREE.CircleGeometry(0.92, 64),
-        new THREE.MeshStandardMaterial({ map: steelTex.map, bumpMap: steelTex.bumpMap, bumpScale: 0.03, metalness: 0.88, roughness: 0.26 })
+        new THREE.MeshStandardMaterial({ map: steelTex.map, bumpMap: steelTex.bumpMap, bumpScale: 0.022, metalness: 0.9, roughness: 0.24 })
       );
       backPlate.position.z = -1.06;
       drumGroup.add(backPlate);
 
-      // Central chrome turbine hub on back wall
-      const backHub = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.20, 0.24, 0.08, 32),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.15 })
-      );
-      backHub.rotation.x = Math.PI / 2;
-      backHub.position.z = -1.02;
-      drumGroup.add(backHub);
-
-      // 3 protruding steel baffles/lifters inside drum
-      const lifterMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.9, roughness: 0.18 });
+      const hubMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.18 });
+      const backCap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.05, 32), hubMat);
+      backCap.rotation.x = Math.PI / 2;
+      backCap.position.z = -1.03;
+      drumGroup.add(backCap);
       for (let i = 0; i < 3; i++) {
         const ang = (i * Math.PI * 2) / 3;
-        const lifter = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 1.95), lifterMat);
-        lifter.position.set(Math.cos(ang) * 0.84, Math.sin(ang) * 0.84, 0);
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.08, 0.04), hubMat);
+        spoke.position.set(Math.cos(ang) * 0.44, Math.sin(ang) * 0.44, -1.04);
+        spoke.rotation.z = ang;
+        drumGroup.add(spoke);
+      }
+
+      const lifterMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.16 });
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI * 2) / 3;
+        const lifter = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.11, 1.95), lifterMat);
+        lifter.position.set(Math.cos(ang) * 0.85, Math.sin(ang) * 0.85, 0);
         lifter.rotation.z = ang;
         drumGroup.add(lifter);
       }
 
-      // 3. Tumbling 3D Fabric Clothes Meshes inside Drum
+      // 3. Sculpted Organic Draped Fabric Clothes (realistic garment folds, zero cartoon geometry!)
+      function makeClothMesh(baseHex, accentHex, seed) {
+        const geo = new THREE.PlaneGeometry(0.62, 0.48, 16, 12);
+        const pos = geo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i);
+          const curl = Math.sin(x * 7.5 + seed) * 0.075 + Math.cos(y * 8.0 + seed * 1.4) * 0.065;
+          const wrap = Math.sin(x * 3.8 + y * 2.5) * 0.10;
+          pos.setZ(i, curl + wrap);
+          pos.setX(i, x * (0.86 + 0.14 * Math.cos(y * 5.0 + seed)));
+        }
+        geo.computeVertexNormals();
+        const tex = makeClothTexture(baseHex, accentHex);
+        const mat = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.88,
+          metalness: 0.02,
+          side: THREE.DoubleSide
+        });
+        return new THREE.Mesh(geo, mat);
+      }
       const clothItems = [];
-      const clothColors = [0x1d4ed8, 0xf8fafc, 0x0284c7, 0x334155, 0x60a5fa];
-      clothColors.forEach((hex, idx) => {
-        const geo = new THREE.TorusKnotGeometry(0.17, 0.072, 48, 12, 2, 3);
-        const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.82, metalness: 0.04 });
-        const m = new THREE.Mesh(geo, mat);
-        m.scale.set(1.15, 0.72, 1.0);
+      const clothSpecs = [
+        ["#f8fafc", "rgba(148,163,184,0.22)"],
+        ["#1e3a8a", "rgba(96,165,250,0.24)"],
+        ["#334155", "rgba(148,163,184,0.20)"],
+        ["#0284c7", "rgba(224,242,254,0.22)"],
+        ["#cbd5e1", "rgba(71,85,105,0.18)"]
+      ];
+      clothSpecs.forEach(([bHex, aHex], idx) => {
+        const m = makeClothMesh(bHex, aHex, idx * 1.7 + 0.5);
         drumGroup.add(m);
-        clothItems.push({ mesh: m, angle: idx * 1.25, radius: 0.38 + (idx % 2) * 0.14, zBase: -0.78 + idx * 0.17, phase: idx * 0.12 });
+        clothItems.push({ mesh: m, angle: idx * 1.25, radius: 0.36 + (idx % 2) * 0.14, zBase: -0.78 + idx * 0.17, phase: idx * 0.12 });
       });
 
-      // 4. Surf Powder & White Cloud Suds Particle System inside Drum
-      const surfCount = 320;
+      // 4. Surf Powder, White Cloud Suds & Water Droplet Spray inside Drum
+      const surfCount = 380;
       const surfPos = new Float32Array(surfCount * 3);
       const surfData = [];
       for (let i = 0; i < surfCount; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = Math.random() * 0.78;
+        const r = Math.random() * 0.80;
         surfData.push({ a, r, y: (Math.random() - 0.5) * 1.6, z: -0.9 + Math.random() * 1.8, speed: 0.6 + Math.random() * 1.4 });
         surfPos[i * 3] = Math.cos(a) * r;
         surfPos[i * 3 + 1] = surfData[i].y;
@@ -1120,7 +1448,7 @@
       const surfMat = new THREE.PointsMaterial({
         map: cloudTex,
         color: 0xffffff,
-        size: 0.18,
+        size: 0.22,
         transparent: true,
         opacity: 0,
         depthWrite: false
@@ -1128,7 +1456,7 @@
       const surfPoints = new THREE.Points(surfGeo, surfMat);
       drumGroup.add(surfPoints);
 
-      // 5. Realistic Ocean-Blue Swirling Water Vortex & White Cloud Foam inside Drum
+      // 5. High-Energy Swirling Ocean Water & White Splash Foam inside Drum
       const waterMat = new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -1144,7 +1472,7 @@
             vUv = uv;
             vec3 pos = position;
             float r = length(uv - 0.5);
-            pos.z += sin(r * 18.0 - uTime * 7.0) * 0.045;
+            pos.z += sin(r * 16.0 - uTime * 6.5) * 0.04;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
           }
         `,
@@ -1168,52 +1496,84 @@
             float r = length(d) * 2.0;
             if (r > 1.0) discard;
             float ang = atan(d.y, d.x) + uTime * 2.8 - r * 3.4;
-            vec2 wUv = vec2(cos(ang), sin(ang)) * r * 3.2 + vec2(uTime * 0.6, -uTime * 0.4);
+            vec2 wUv = vec2(cos(ang), sin(ang)) * r * 3.0 + vec2(uTime * 0.55, -uTime * 0.42);
             float n1 = fbm(wUv);
-            float n2 = fbm(wUv * 1.8 - vec2(uTime * 0.8));
-            float foam = smoothstep(0.46, 0.78, n1 * 0.6 + n2 * 0.6);
-            float caustic = pow(max(0.0, 1.0 - abs(n1 - n2) * 3.2), 2.8);
-            vec3 col = mix(vec3(0.02, 0.25, 0.62), vec3(0.05, 0.62, 0.92), n1);
-            col += vec3(0.6, 0.92, 1.0) * caustic * 0.7;
-            col = mix(col, vec3(0.97, 0.99, 1.0), foam * 0.9);
-            float edge = smoothstep(1.0, 0.82, r);
-            gl_FragColor = vec4(col, uLevel * edge * (0.62 + foam * 0.32));
+            float n2 = fbm(wUv * 1.9 - vec2(uTime * 0.75));
+            float foam = smoothstep(0.46, 0.78, n1 * 0.58 + n2 * 0.62);
+            float caustic = pow(max(0.0, 1.0 - abs(n1 - n2) * 3.4), 2.8);
+            vec3 col = mix(vec3(0.02, 0.22, 0.58), vec3(0.06, 0.60, 0.94), n1);
+            col += vec3(0.7, 0.95, 1.0) * caustic * 0.75;
+            col = mix(col, vec3(0.98, 0.99, 1.0), foam * 0.92);
+            float edge = smoothstep(1.0, 0.80, r);
+            gl_FragColor = vec4(col, uLevel * edge * (0.60 + foam * 0.34));
           }
         `
       });
-      const waterDiscFront = new THREE.Mesh(new THREE.CircleGeometry(0.90, 64, 0, Math.PI * 2), waterMat);
-      waterDiscFront.position.z = 0.62;
+      const waterDiscFront = new THREE.Mesh(new THREE.CircleGeometry(0.90, 64), waterMat);
+      waterDiscFront.position.z = 0.55;
       drumGroup.add(waterDiscFront);
-      const waterDiscMid = new THREE.Mesh(new THREE.CircleGeometry(0.90, 64, 0, Math.PI * 2), waterMat);
-      waterDiscMid.position.z = -0.15;
+      const waterDiscMid = new THREE.Mesh(new THREE.CircleGeometry(0.90, 64), waterMat);
+      waterDiscMid.position.z = -0.22;
       drumGroup.add(waterDiscMid);
 
-      // 6. Real 3D Hinged Curved Chrome + Glass Door that Swings Shut!
+      // 6. Real 3D Hinged Smoked-Glass + Brushed Chrome Porthole Door (LatheGeometry!)
       const doorPivot = new THREE.Group();
-      doorPivot.position.set(-1.04, -0.08, 0.08);
+      doorPivot.position.set(-1.08, -0.14, 0.08);
       washerGroup.add(doorPivot);
 
-      const doorChrome = new THREE.Mesh(
-        new THREE.TorusGeometry(0.98, 0.068, 24, 64),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.96, roughness: 0.1 })
+      const doorHinge = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.036, 0.036, 0.34, 20),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.2 })
       );
-      doorChrome.position.set(1.04, 0, 0.02);
+      doorHinge.position.set(0.02, 0, 0);
+      doorPivot.add(doorHinge);
+
+      const doorFramePts = [
+        new THREE.Vector2(0.84, -0.02),
+        new THREE.Vector2(0.86, 0.05),
+        new THREE.Vector2(0.96, 0.085),
+        new THREE.Vector2(1.06, 0.05),
+        new THREE.Vector2(1.06, -0.01),
+        new THREE.Vector2(0.84, -0.02)
+      ];
+      const doorFrameGeo = new THREE.LatheGeometry(doorFramePts, 64);
+      doorFrameGeo.rotateX(Math.PI / 2);
+      const doorChrome = new THREE.Mesh(
+        doorFrameGeo,
+        new THREE.MeshPhysicalMaterial({ color: 0x0f172a, metalness: 0.82, roughness: 0.14, clearcoat: 1.0, envMapIntensity: 2.0 })
+      );
+      doorChrome.position.set(1.08, 0, 0.02);
       doorPivot.add(doorChrome);
 
-      const doorGlassGeo = new THREE.SphereGeometry(0.95, 48, 24, 0, Math.PI * 2, 0, 0.65);
+      const chromeLip = new THREE.Mesh(
+        new THREE.TorusGeometry(0.95, 0.024, 16, 64),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.98, roughness: 0.06, envMapIntensity: 2.3 })
+      );
+      chromeLip.position.set(1.08, 0, 0.095);
+      doorPivot.add(chromeLip);
+
+      const glassPts = [];
+      for (let i = 0; i <= 18; i++) {
+        const u = i / 18;
+        const r = u * 0.86;
+        const z = 0.09 - (u * u) * 0.065;
+        glassPts.push(new THREE.Vector2(r, z));
+      }
+      const doorGlassGeo = new THREE.LatheGeometry(glassPts, 56);
+      doorGlassGeo.rotateX(Math.PI / 2);
       const doorGlassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xbae6fd,
+        color: 0x93c5fd,
         transparent: true,
-        opacity: 0.30,
-        roughness: 0.06,
-        metalness: 0.12,
+        opacity: 0.24,
+        roughness: 0.04,
+        metalness: 0.15,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.05,
+        clearcoatRoughness: 0.04,
+        envMapIntensity: 2.3,
         side: THREE.DoubleSide
       });
       const doorGlass = new THREE.Mesh(doorGlassGeo, doorGlassMat);
-      doorGlass.rotation.x = Math.PI / 2;
-      doorGlass.position.set(1.04, 0, -0.74);
+      doorGlass.position.set(1.08, 0, 0.02);
       doorPivot.add(doorGlass);
 
       // Scroll-Driven Sheet Darkening & Auto-Recede State
@@ -1266,42 +1626,39 @@
         let clothesProg = 0;
         let surfAlpha = 0;
         let waterLevel = 0;
-        let doorAngle = -1.48; // wide open
+        let doorAngle = -1.48;
 
         if (t < 0.24) {
-          // 1. Inside Drum: Clothes fall & tumble inside stainless-steel drum
           const p = t / 0.24;
-          camera.position.set(0, -0.04, 0.86);
-          camera.lookAt(0, -0.08, -1.6);
+          camera.position.set(0, -0.05, 0.86);
+          camera.lookAt(0, -0.14, -1.6);
           clothesProg = p;
           phaseIdx = 0;
         } else if (t < 0.48) {
-          // 2. Surf powder & white suds pour onto clothes inside drum
           const p = (t - 0.24) / 0.24;
-          camera.position.set(0, -0.04, 0.86);
-          camera.lookAt(0, -0.08, -1.6);
+          camera.position.set(0, -0.05, 0.86);
+          camera.lookAt(0, -0.14, -1.6);
           clothesProg = 1;
           surfAlpha = Math.sin(p * Math.PI);
           waterLevel = p * 0.55;
           phaseIdx = 1;
         } else if (t < 0.84) {
-          // 3. Swirling ocean water + Camera flies REVERSE backward out of drum + Door swings shut!
           const p = (t - 0.48) / 0.36;
           const ease = p * p * (3 - 2 * p);
-          camera.position.set(ease * 1.45, -0.04 + ease * 0.41, 0.86 + ease * 3.97);
-          camera.lookAt(0, -0.05, -0.4);
-          const doorCloseP = Math.max(0, Math.min(1, (p - 0.48) / 0.44));
+          camera.position.set(ease * 2.15, -0.05 + ease * 0.48, 0.86 + ease * 4.95);
+          camera.lookAt(0, -0.12, -0.85);
+          const doorCloseP = Math.max(0, Math.min(1, (p - 0.45) / 0.46));
           const doorEase = doorCloseP * doorCloseP * (3 - 2 * doorCloseP);
           doorAngle = -1.48 * (1 - doorEase);
           clothesProg = 1;
           waterLevel = 0.55 + ease * 0.45;
           phaseIdx = 2;
         } else {
-          // 4. Door locked -> Washer glides gently backward into upper sky/clouds while glass details rise!
+          // Door locked -> Full 3/4 metallic machine frames cleanly in upper 54% above risen glass tab!
           const postP = Math.min(1, (elapsed - INTRO_DURATION * 0.84) / 1300);
           const easeOut = 1 - Math.pow(1 - postP, 3);
-          camera.position.set(1.45 - easeOut * 0.2, 0.37 - easeOut * 0.52, 4.83 + easeOut * 1.55);
-          camera.lookAt(0, -0.48 * easeOut, -0.4);
+          camera.position.set(2.15 + easeOut * 0.25, 0.43 - easeOut * 0.05, 5.81 + easeOut * 1.95);
+          camera.lookAt(0, -0.12 - easeOut * 1.05, -0.92);
           doorAngle = 0;
           clothesProg = 1;
           waterLevel = 1.0;
@@ -1314,7 +1671,6 @@
           playPhaseSfx(phaseIdx);
         }
 
-        // Spin stainless steel drum + water shader + clothes + surf particles
         const spinSpeed = phaseIdx >= 2 ? 0.042 : 0.014;
         drumGroup.rotation.z += spinSpeed;
         doorPivot.rotation.y = doorAngle;
@@ -1327,8 +1683,8 @@
           c.mesh.visible = lp > 0.02;
           const a = c.angle + elapsed * 0.0022;
           c.mesh.position.set(Math.cos(a) * c.radius * lp, Math.sin(a) * c.radius * lp, THREE.MathUtils.lerp(0.32, c.zBase, lp));
-          c.mesh.rotation.x += 0.022;
-          c.mesh.rotation.y += 0.018;
+          c.mesh.rotation.x += 0.018;
+          c.mesh.rotation.y += 0.014;
         });
 
         surfMat.opacity = Math.max(surfAlpha * 0.9, waterLevel * 0.35);
@@ -1342,9 +1698,8 @@
         }
         surfGeo.attributes.position.needsUpdate = true;
 
-        // Drift soft white clouds across sky backdrop
         cloudSprites.forEach((cl) => {
-          cl.sp.position.x = cl.baseX + Math.sin(elapsed * 0.00018 * cl.speed + cl.offset) * 0.95;
+          cl.sp.position.x = cl.baseX + Math.sin(elapsed * 0.00016 * cl.speed + cl.offset) * 1.1;
         });
 
         renderer.render(scene, camera);
