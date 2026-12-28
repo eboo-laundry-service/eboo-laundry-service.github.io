@@ -3,48 +3,321 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eboo Laundry — 3D Smart Garment Care &amp; Doorstep Delivery Showcase</title>
-  <meta name="description" content="Eboo Laundry project showcase: transparent ₹10 per cloth Washing, Steam Iron, Dry Cleaning, ₹20 All-in-One Premium Trio, Tag & Tie verification, and OTP-secured doorstep delivery." />
+  <title>Eboo Laundry — Smart Garment Care &amp; 3D Experience</title>
+  <meta name="description" content="Eboo Laundry brings total transparency: ₹10 per cloth Washing, Iron & Dry Cleaning, ₹20 All-in-One Premium Trio, Tag & Tie photo verification, and OTP-secured doorstep delivery." />
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --line: #cbd5e1;
-      --brand: #1d4ed8;
-      --brand-sky: #0284c7;
-      --brand-dark: #1e3a8a;
-      --brand-soft: #dbeafe;
-      --ok: #059669;
-      --ok-soft: #d1fae5;
-      --radius: 20px;
-      --shadow: 0 18px 40px -16px rgba(29, 78, 216, 0.28);
+      --bg-dark: #020617;
+      --ink: #f8fafc;
+      --brand-light: #bae6fd;
+      --brand: #38bdf8;
+      --brand-mid: #2563eb;
+      --brand-deep: #1e3a8a;
+      --glass-alpha: 0.24;
+      --sheet-r: 186;
+      --sheet-g: 230;
+      --sheet-b: 253;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
+      background: #020617;
+      color: #f8fafc;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-    /* Animations */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(22px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* =====================================================================
+       FIXED FULL-SCREEN 3D WASHING MACHINE BACKGROUND LAYER
+       ===================================================================== */
+    .wash-stage-fixed {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 42%, #0c4a6e 0%, #091326 62%, #020617 100%);
+      overflow: hidden;
     }
-    @keyframes marqueeScroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
+    #washCinema3D {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
+
+    /* Fixed Minimal Top Bar over Canvas */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(147, 197, 253, 0.22);
+      transition: background 0.3s ease;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 12px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.18rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 0 #1e3a8a, 0 8px 18px -4px rgba(37, 99, 235, 0.6);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #e0f2fe;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(147, 197, 253, 0.38);
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .hud-btn:hover { background: rgba(37, 99, 235, 0.55); border-color: #93c5fd; transform: translateY(-1px); }
+    .hud-btn-primary {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      border-color: #93c5fd;
+      color: #fff;
+      box-shadow: 0 3px 0 #1e3a8a;
+    }
+
+    /* Fixed Stage Status HUD at Top-Left under Header */
+    .cinema-hud-bar {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: calc(100% - 28px);
+      max-width: 720px;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .cinema-hud-bar.faded {
+      opacity: 0.35;
+      transform: translateX(-50%) translateY(-8px);
+    }
+    .cinema-hud-bar:hover { opacity: 1; }
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(9, 19, 38, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(147, 197, 253, 0.36);
+      color: #e0f2fe;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    /* =====================================================================
+       FOREGROUND SCROLL LAYER: SPACER + RISING TRANSLUCENT BLUE GLASS SHEET
+       ===================================================================== */
+    .scroll-layer {
+      position: relative;
+      z-index: 15;
+    }
+
+    /* Opening viewport window showing full-screen 3D washing machine unobstructed */
+    .hero-window {
+      min-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 96px 20px 26px;
+      pointer-events: none;
+    }
+    .scroll-cue {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.36);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(191, 219, 254, 0.52);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 14px 32px -10px rgba(2, 132, 199, 0.7);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: bounceCue 2.4s ease-in-out infinite;
+    }
+    .scroll-cue.visible { opacity: 1; transform: translateY(0); }
+    @keyframes bounceCue {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* The Translucent Light-Blue Glass Tab that rises OVER the washing machine
+       and dynamically darkens as the user scrolls deeper! */
+    .glass-sheet {
+      position: relative;
+      border-top-left-radius: 34px;
+      border-top-right-radius: 34px;
+      border-top: 2px solid rgba(191, 219, 254, 0.55);
+      /* Dynamic backdrop controlled smoothly by JS --sheet-bg */
+      background: var(--sheet-bg, linear-gradient(180deg, rgba(147, 197, 253, 0.24) 0%, rgba(30, 58, 138, 0.62) 45%, rgba(9, 19, 38, 0.90) 100%));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 -24px 60px -12px rgba(2, 132, 199, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      padding: 22px 0 60px;
+      opacity: 0;
+      transform: translateY(90px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-sheet.risen {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .sheet-handle {
+      width: 64px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      margin: 0 auto 24px;
+      box-shadow: 0 0 14px rgba(186, 230, 253, 0.7);
+    }
+
+    /* Brand Header inside Rising Glass Tab */
+    .brand-rise-head {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 44px;
+      padding: 26px 22px;
+      border-radius: 26px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(191, 219, 254, 0.36);
+      box-shadow: 0 18px 42px -18px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .pill-blue {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(186, 230, 253, 0.48);
+      color: #e0f2fe;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .brand-rise-head h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(2, 6, 23, 0.45);
+    }
+    .brand-rise-head h1 span { color: #7dd3fc; }
+    .brand-rise-head p {
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      margin-bottom: 22px;
+    }
+    .stats-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat-glass {
+      background: rgba(30, 58, 138, 0.44);
+      border: 1px solid rgba(191, 219, 254, 0.34);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .stat-glass:hover { transform: translateY(-4px); border-color: #7dd3fc; }
+    .stat-glass strong { display: block; font-size: 1.3rem; color: #fff; }
+    .stat-glass span { font-size: 0.82rem; color: #bae6fd; }
+
+    /* Sections inside Sheet */
+    .sheet-sec { padding: 46px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+    .section-head .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      color: #ffffff;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .section-head p { color: #cbd5e1; font-size: 0.96rem; }
+
+    /* 360 Rotating Service Orbit inside Sheet */
     @keyframes spin3DOrbit {
       from { transform: rotateY(0deg); }
       to { transform: rotateY(-360deg); }
@@ -53,166 +326,179 @@
       from { transform: rotateX(74deg) rotateZ(0deg); }
       to { transform: rotateX(74deg) rotateZ(360deg); }
     }
-    @keyframes riderGlide {
-      0%, 100% { transform: translateX(-6px); }
-      50% { transform: translateX(8px); }
-    }
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45); }
-      60% { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal.in-view { opacity: 1; transform: translateY(0); }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal { opacity: 1; transform: none; }
-    }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(147, 197, 253, 0.22);
-      color: #fff;
-    }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 68px;
-      gap: 16px;
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-    }
-    .logo-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      color: #fff;
+    .orbit-viewport {
+      height: 270px;
       display: grid;
       place-items: center;
-      box-shadow: 0 4px 0 #1e3a8a, 0 8px 18px -4px rgba(37, 99, 235, 0.55);
-      transition: transform 0.25s ease;
+      perspective: 1150px;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
     }
-    .logo:hover .logo-badge { transform: rotate(-8deg) scale(1.06); }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-weight: 600;
-      font-size: 0.94rem;
-      color: #cbd5e1;
-    }
-    .nav-links a:hover { color: #60a5fa; }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 17px;
-      border-radius: 13px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: translateY(2px); }
-    .btn-primary {
-      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
-      color: #fff;
-      box-shadow: 0 5px 0 #1e3a8a, 0 14px 26px -10px rgba(29, 78, 216, 0.65), inset 0 1px 0 rgba(255,255,255,0.4);
-    }
-    .btn-outline-light {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(147, 197, 253, 0.35);
-      color: #e2e8f0;
-      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.55);
-    }
-    .btn-outline-light:hover { background: rgba(37, 99, 235, 0.25); border-color: #60a5fa; color: #fff; }
-    .btn-outline {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      border-color: #cbd5e1;
-      color: var(--ink);
-      box-shadow: 0 4px 0 #cbd5e1, 0 10px 18px -10px rgba(15, 23, 42, 0.2);
-    }
-
-    /* Continuous fixed blue swirling washing background once intro finishes */
-    .wash-bg-fixed {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
+    .orbit-viewport:active { cursor: grabbing; }
+    .orbit-halo {
+      position: absolute;
+      width: 330px;
+      height: 330px;
+      border-radius: 50%;
+      border: 2px dashed rgba(125, 211, 252, 0.45);
+      box-shadow: 0 0 42px rgba(56, 189, 248, 0.25), inset 0 0 30px rgba(37, 99, 235, 0.25);
+      animation: ringTiltSpin 14s linear infinite;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 30%, #dbeafe 0%, #eff6ff 45%, #e2e8f0 100%);
-      overflow: hidden;
     }
-    .wash-bg-drum {
+    .orbit-ring {
+      width: 215px;
+      height: 162px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: spin3DOrbit 16s linear infinite;
+    }
+    .orbit-viewport:hover .orbit-ring { animation-play-state: paused; }
+    .orbit-card {
       position: absolute;
-      width: 540px;
-      height: 540px;
-      left: 50%;
-      top: 52%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      border: 18px solid rgba(37, 99, 235, 0.08);
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, rgba(29, 78, 216, 0.08) 55%, transparent 72%);
-      animation: spinDrumBg 12s linear infinite;
+      inset: 0;
+      border-radius: 22px;
+      padding: 18px;
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.88), rgba(2, 132, 199, 0.82));
+      border: 1px solid rgba(191, 219, 254, 0.6);
+      box-shadow: 0 18px 36px -12px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .wash-bg-drum::before, .wash-bg-drum::after {
-      content: "";
+    .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(200px); }
+    .orbit-card:nth-child(2) { transform: rotateY(90deg) translateZ(200px); }
+    .orbit-card:nth-child(3) { transform: rotateY(180deg) translateZ(200px); }
+    .orbit-card:nth-child(4) { transform: rotateY(270deg) translateZ(200px); background: linear-gradient(145deg, rgba(29, 78, 216, 0.94), rgba(14, 165, 233, 0.9)); }
+    .orbit-card strong { font-size: 1.45rem; color: #fff; }
+    .orbit-card span { font-size: 0.82rem; color: #e0f2fe; }
+
+    /* Translucent 3D Cards inside Sheet */
+    .cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; perspective: 1100px; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(147, 197, 253, 0.3);
+      border-radius: 22px;
+      padding: 22px;
+      color: #f8fafc;
+      box-shadow: 0 6px 0 rgba(30, 58, 138, 0.45), 0 18px 34px -16px rgba(2, 6, 23, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background 0.22s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .glass-card:hover {
+      transform: translateY(-7px);
+      border-color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.74);
+    }
+    .glass-card.featured {
+      border: 2px solid #38bdf8;
+      background: linear-gradient(180deg, rgba(29, 78, 216, 0.56) 0%, rgba(15, 23, 42, 0.78) 100%);
+    }
+    .tag-popular {
       position: absolute;
-      inset: 34px;
-      border-radius: 50%;
-      border: 4px dashed rgba(37, 99, 235, 0.16);
+      top: -12px;
+      right: 16px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #082f49;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 0 #0369a1;
     }
-    .wash-bg-drum::after {
-      inset: 95px;
-      border-style: solid;
-      border-color: rgba(2, 132, 199, 0.14) transparent rgba(37, 99, 235, 0.18) transparent;
-      animation: spinDrumBg 7s linear reverse infinite;
+    .svc-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.55));
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      margin-bottom: 14px;
+      transition: transform 0.65s ease;
     }
-    @keyframes spinDrumBg {
-      from { transform: translate(-50%, -50%) rotate(0deg); }
-      to { transform: translate(-50%, -50%) rotate(360deg); }
+    .glass-card:hover .svc-icon { transform: translateY(-3px) rotateY(360deg) scale(1.08); }
+    .glass-card h3 { font-size: 1.1rem; margin-bottom: 6px; color: #fff; }
+    .glass-card p { font-size: 0.89rem; color: #cbd5e1; margin-bottom: 14px; }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(147, 197, 253, 0.24);
+    }
+    .price-row strong { font-size: 1.55rem; color: #7dd3fc; }
+    .price-row span { font-size: 0.84rem; color: #cbd5e1; }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #bae6fd;
+      background: rgba(37, 99, 235, 0.45);
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
 
-    /* Delayed hero branding & details rise animation */
-    .delayed-rise {
-      opacity: 0;
-      transform: translateY(38px);
-      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    /* Calculator inside Darkening Sheet */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 700; font-size: 0.86rem; color: #e2e8f0; margin-bottom: 6px; }
+    .field select, .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      background: rgba(2, 6, 23, 0.68);
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-family: inherit;
     }
-    .delayed-rise.revealed {
-      opacity: 1;
-      transform: translateY(0);
+    .calc-summary {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+    .calc-line { display: flex; justify-content: space-between; font-size: 0.88rem; color: #cbd5e1; margin-bottom: 6px; }
+    .calc-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px solid rgba(147, 197, 253, 0.22);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      background: rgba(30, 58, 138, 0.48);
+      border: 1px solid rgba(147, 197, 253, 0.32);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e0f2fe;
     }
 
-    /* Animated Coming Soon Showcase */
+    /* Animated Coming Soon Stage at Bottom */
     @keyframes spinGlowBorder {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
     @keyframes pulseComing {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6); }
       50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
     }
     .coming-soon-stage {
@@ -220,8 +506,8 @@
       border-radius: 28px;
       padding: 3px;
       overflow: hidden;
-      background: #0f172a;
-      box-shadow: 0 26px 54px -18px rgba(29, 78, 216, 0.55);
+      background: #020617;
+      box-shadow: 0 26px 54px -18px rgba(2, 132, 199, 0.55);
     }
     .coming-soon-stage::before {
       content: "";
@@ -234,8 +520,8 @@
       position: relative;
       z-index: 1;
       border-radius: 25px;
-      background: linear-gradient(135deg, #091326 0%, #172554 55%, #1e3a8a 100%);
-      padding: 44px 28px;
+      background: linear-gradient(135deg, rgba(9, 19, 38, 0.96) 0%, rgba(23, 37, 84, 0.94) 55%, rgba(30, 58, 138, 0.92) 100%);
+      padding: 44px 24px;
       text-align: center;
       color: #fff;
     }
@@ -251,879 +537,430 @@
       font-size: 0.9rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       animation: pulseComing 2.4s ease-in-out infinite;
     }
 
-    /* Full-Stage Cinematic 3D Hero */
-    .cinema-hero {
-      position: relative;
-      background: radial-gradient(circle at 50% 25%, #1d4ed8 0%, #0f172a 58%, #020617 100%);
-      color: #fff;
-      padding: 30px 0 46px;
-      overflow: hidden;
-    }
-    .cinema-layout {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
-      align-items: center;
-      perspective: 1200px;
-    }
-    .cinema-stage-card {
-      position: relative;
-      border-radius: 26px;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #0c4a6e 0%, #091326 70%, #020617 100%);
-      border: 1px solid rgba(147, 197, 253, 0.38);
-      box-shadow:
-        0 28px 64px -18px rgba(2, 132, 199, 0.55),
-        0 10px 0 rgba(30, 58, 138, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .cinema-stage-card.loop-mode {
-      transform: scale(0.985);
-    }
-    #washCinema3D {
-      display: block;
-      width: 100%;
-      height: 410px;
-    }
-    .cinema-hud-top {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      pointer-events: none;
-    }
-    .hud-chip {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(147, 197, 253, 0.35);
-      color: #dbeafe;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .hud-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
-    }
-    .replay-btn {
-      pointer-events: auto;
-      background: rgba(37, 99, 235, 0.88);
-      border: 1px solid #93c5fd;
-      color: #fff;
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .replay-btn:hover { background: #1d4ed8; }
-    .cinema-hud-bottom {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-    }
-    .seq-badge {
-      font-size: 0.71rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(147, 197, 253, 0.25);
-      color: #94a3b8;
-      cursor: pointer;
-      transition: all 0.22s ease;
-    }
-    .seq-badge.active {
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      border-color: #bae6fd;
-      color: #fff;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px -4px rgba(56, 189, 248, 0.6);
-    }
-
-    .hero-copy { animation: fadeUp 0.7s ease-out both; }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      color: #bae6fd;
-      font-weight: 700;
-      font-size: 0.82rem;
-      margin-bottom: 14px;
-    }
-    .cinema-hero h1 {
-      font-size: clamp(2rem, 3.8vw, 3rem);
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      margin-bottom: 14px;
-    }
-    .cinema-hero h1 span { color: #38bdf8; }
-    .cinema-hero p.lead {
-      font-size: 1.04rem;
-      color: #cbd5e1;
-      margin-bottom: 22px;
-    }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .stat-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(147, 197, 253, 0.25);
-      border-radius: 16px;
-      padding: 13px 14px;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.45);
-      transition: transform 0.2s ease;
-    }
-    .stat-card:hover { transform: translateY(-4px); border-color: #60a5fa; }
-    .stat-card strong { display: block; font-size: 1.25rem; color: #fff; }
-    .stat-card span { font-size: 0.8rem; color: #bae6fd; }
-
-    /* Marquee */
-    .marquee-wrap {
-      background: linear-gradient(90deg, #1d4ed8, #0284c7, #2563eb);
-      color: #eff6ff;
-      padding: 11px 0;
-      overflow: hidden;
-      border-top: 1px solid rgba(191, 219, 254, 0.35);
-      border-bottom: 1px solid #93c5fd;
-    }
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      gap: 34px;
-      font-weight: 800;
-      font-size: 0.84rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      animation: marqueeScroll 22s linear infinite;
-    }
-
-    /* 360 Orbit Showcase */
-    .orbit-showcase {
-      padding: 50px 0 42px;
-      background: linear-gradient(180deg, #0f172a 0%, #172554 55%, #1e3a8a 100%);
-      color: #fff;
-      overflow: hidden;
-      position: relative;
-    }
-    .orbit-viewport {
-      height: 280px;
-      display: grid;
-      place-items: center;
-      perspective: 1150px;
-      position: relative;
-      cursor: grab;
-      user-select: none;
-      touch-action: pan-y;
-    }
-    .orbit-viewport:active { cursor: grabbing; }
-    .orbit-halo {
-      position: absolute;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      border: 2px dashed rgba(96, 165, 250, 0.45);
-      box-shadow: 0 0 45px rgba(56, 189, 248, 0.25), inset 0 0 35px rgba(37, 99, 235, 0.25);
-      animation: ringTiltSpin 14s linear infinite;
-      pointer-events: none;
-    }
-    .orbit-ring {
-      width: 220px;
-      height: 168px;
-      position: relative;
-      transform-style: preserve-3d;
-      animation: spin3DOrbit 16s linear infinite;
-    }
-    .orbit-viewport:hover .orbit-ring { animation-play-state: paused; }
-    .orbit-card {
-      position: absolute;
-      inset: 0;
-      border-radius: 22px;
-      padding: 20px;
-      background: linear-gradient(145deg, rgba(37, 99, 235, 0.94), rgba(2, 132, 199, 0.88));
-      border: 1px solid rgba(191, 219, 254, 0.55);
-      box-shadow: 0 20px 40px -14px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(205px); }
-    .orbit-card:nth-child(2) { transform: rotateY(90deg) translateZ(205px); }
-    .orbit-card:nth-child(3) { transform: rotateY(180deg) translateZ(205px); }
-    .orbit-card:nth-child(4) { transform: rotateY(270deg) translateZ(205px); background: linear-gradient(145deg, #2563eb, #0ea5e9); }
-    .orbit-card strong { font-size: 1.5rem; color: #fff; }
-    .orbit-card span { font-size: 0.84rem; color: #dbeafe; }
-
-    /* Sections */
-    section.content-sec { padding: 62px 0; }
-    .section-head {
-      text-align: center;
-      max-width: 690px;
-      margin: 0 auto 38px;
-    }
-    .section-head .eyebrow {
-      font-size: 0.8rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--brand);
-      margin-bottom: 8px;
-    }
-    .section-head h2 {
-      font-size: clamp(1.6rem, 3vw, 2.25rem);
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
-    }
-    .section-head p { color: var(--muted); }
-    .bg-white-band { background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(6px); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-
-    /* 3D Intro & Service Cards */
-    .intro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .intro-box {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid #cbd5e1;
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 5px 0 #dbeafe, 0 14px 26px -16px rgba(29, 78, 216, 0.2), inset 0 1px 0 #ffffff;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-    .intro-box:hover {
-      transform: translateY(-6px);
-      border-color: #3b82f6;
-      box-shadow: 0 8px 0 #93c5fd, 0 20px 34px -16px rgba(37, 99, 235, 0.3);
-    }
-    .intro-box h3 { font-size: 1.06rem; margin-bottom: 8px; }
-    .intro-box p { font-size: 0.9rem; color: var(--muted); }
-
-    .cards-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      perspective: 1100px;
-    }
-    .service-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-      border: 1px solid #cbd5e1;
-      border-radius: 20px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transform-style: preserve-3d;
-      box-shadow: 0 6px 0 #dbeafe, 0 16px 32px -16px rgba(29, 78, 216, 0.25), inset 0 1px 0 #ffffff;
-      position: relative;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-    .service-card:hover {
-      transform: translateY(-8px) rotateX(4deg);
-      border-color: #3b82f6;
-      box-shadow: 0 10px 0 #93c5fd, 0 24px 44px -16px rgba(37, 99, 235, 0.38);
-    }
-    .service-card.featured {
-      border: 2px solid #2563eb;
-      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 55%);
-      box-shadow: 0 7px 0 #93c5fd, 0 20px 38px -14px rgba(37, 99, 235, 0.34);
-    }
-    .tag-popular {
-      position: absolute;
-      top: -12px;
-      right: 16px;
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 5px 12px;
-      border-radius: 999px;
-      box-shadow: 0 4px 0 #1e3a8a, 0 8px 16px -4px rgba(37, 99, 235, 0.55);
-    }
-    .svc-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 15px;
-      background: linear-gradient(180deg, #dbeafe, #93c5fd);
-      color: var(--brand-dark);
-      display: grid;
-      place-items: center;
-      font-size: 1.45rem;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 0 #60a5fa, 0 10px 18px -8px rgba(37, 99, 235, 0.4), inset 0 1px 0 rgba(255,255,255,0.8);
-      transition: transform 0.65s ease;
-    }
-    .service-card:hover .svc-icon { transform: translateY(-4px) rotateY(360deg) scale(1.08); }
-    .service-card.featured .svc-icon {
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      color: #fff;
-      box-shadow: 0 4px 0 #1e3a8a, 0 10px 18px -8px rgba(29, 78, 216, 0.55);
-    }
-    .service-card h3 { font-size: 1.15rem; margin-bottom: 6px; }
-    .service-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; }
-    .price-row {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      padding-top: 12px;
-      border-top: 1px solid #e2e8f0;
-    }
-    .price-row strong { font-size: 1.55rem; color: var(--ink); }
-    .price-row span { font-size: 0.85rem; color: var(--muted); }
-
-    /* Delivery Grid */
-    .delivery-figure-bar {
-      max-width: 780px;
-      margin: 0 auto 30px;
-      background: linear-gradient(135deg, #eff6ff, #dbeafe);
-      border: 1px solid #93c5fd;
-      border-radius: 18px;
-      padding: 14px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 10px 24px -14px rgba(37, 99, 235, 0.45);
-    }
-    .rider-glide { animation: riderGlide 2.8s ease-in-out infinite; }
-    .pulse-node { animation: pulseDot 2.2s infinite; }
-
-    .delivery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-    .step-box {
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      border: 1px solid #cbd5e1;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 5px 0 #dbeafe, 0 14px 26px -16px rgba(29, 78, 216, 0.22), inset 0 1px 0 #ffffff;
-      transition: transform 0.22s ease, border-color 0.22s ease;
-    }
-    .step-box:hover { transform: translateY(-7px); border-color: #3b82f6; }
-    .step-badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: var(--brand-dark);
-      background: var(--brand-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .step-box h3 { font-size: 1.05rem; margin-bottom: 6px; }
-    .step-box p { font-size: 0.88rem; color: var(--muted); }
-
-    /* Estimator & Fabrics */
-    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-    .calc-card, .fabric-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-      border: 1px solid #cbd5e1;
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: 0 7px 0 #dbeafe, 0 22px 42px -18px rgba(29, 78, 216, 0.26), inset 0 1px 0 #ffffff;
-    }
-    .field { margin-bottom: 16px; }
-    .field label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
-    .field select, .field input {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      background: #f8fafc;
-      color: var(--ink);
-    }
-    .calc-summary {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #f8fafc;
-      border-radius: 16px;
-      padding: 18px;
-      margin-top: 10px;
-    }
-    .calc-line { display: flex; justify-content: space-between; font-size: 0.9rem; color: #dbeafe; margin-bottom: 6px; }
-    .calc-total {
-      display: flex;
-      justify-content: space-between;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #fff;
-      padding-top: 10px;
-      margin-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .chip {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    /* Project Info Banner */
-    .project-banner {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #fff;
-      border-radius: 24px;
-      padding: 34px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-      box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.45);
-    }
-
     footer {
-      border-top: 1px solid var(--line);
-      padding: 26px 0;
       text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
-      background: var(--surface);
+      color: #94a3b8;
+      font-size: 0.86rem;
+      padding-top: 28px;
+      border-top: 1px solid rgba(147, 197, 253, 0.16);
+      margin-top: 24px;
     }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 960px) {
-      .cinema-layout, .cards-4, .delivery-grid, .split-2, .intro-grid {
-        grid-template-columns: 1fr;
-      }
-      .nav-links { display: none; }
-      #washCinema3D { height: 340px; }
+      .cards-4, .cards-3, .split-2, .stats-3 { grid-template-columns: 1fr; }
+      .hero-window { min-height: 78dvh; }
     }
     @media (max-width: 640px) {
-      .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(150px); }
-      .orbit-card:nth-child(2) { transform: rotateY(90deg) translateZ(150px); }
-      .orbit-card:nth-child(3) { transform: rotateY(180deg) translateZ(150px); }
-      .orbit-card:nth-child(4) { transform: rotateY(270deg) translateZ(150px); }
-      .orbit-ring { width: 190px; height: 155px; }
+      .orbit-card:nth-child(1) { transform: rotateY(0deg) translateZ(148px); }
+      .orbit-card:nth-child(2) { transform: rotateY(90deg) translateZ(148px); }
+      .orbit-card:nth-child(3) { transform: rotateY(180deg) translateZ(148px); }
+      .orbit-card:nth-child(4) { transform: rotateY(270deg) translateZ(148px); }
+      .orbit-ring { width: 188px; height: 150px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="wash-bg-fixed" aria-hidden="true">
-    <div class="wash-bg-drum"></div>
+  <!-- FIXED FULL-SCREEN 3D WASHING MACHINE ANIMATION LAYER -->
+  <div class="wash-stage-fixed" aria-hidden="true">
+    <canvas id="washCinema3D"></canvas>
   </div>
 
+  <!-- FIXED TOP NAV -->
   <header>
     <div class="container nav">
-      <a href="#top" class="logo">
+      <a href="#top" class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
         <div class="logo-badge" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
           </svg>
         </div>
         <span>Eboo Laundry</span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#intro" data-i18n="navIntro">About</a>
-        <a href="#services" data-i18n="navServices">App Pricing</a>
-        <a href="#delivery" data-i18n="navDelivery">Delivery Flow</a>
-        <a href="#calculator" data-i18n="navCalc">Price Calculator</a>
-      </nav>
-
       <div class="nav-actions">
-        <button id="langToggle" class="btn btn-outline-light" type="button" onclick="toggleLanguage()">View in Hindi</button>
-        <a href="#coming-soon" class="btn btn-primary" data-i18n="navRates">Coming Soon</a>
+        <button type="button" class="hud-btn" id="soundToggleBtn" onclick="toggleWashSound()">🔊 Sound: Tap</button>
+        <button type="button" class="hud-btn" onclick="replayWashCinema()">↻ Replay</button>
+        <button type="button" class="hud-btn hud-btn-primary" id="langToggle" onclick="toggleLanguage()">View in Hindi</button>
       </div>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Full-Stage 3D Camera Fly-Through Washing Animation + Project Intro -->
-    <section class="cinema-hero">
-      <div class="container cinema-layout">
-        <div class="cinema-stage-card" id="cinemaCard">
-          <canvas id="washCinema3D" aria-label="Interactive 3D washing machine fly-through animation"></canvas>
-          <div class="cinema-hud-top">
-            <div class="hud-chip">
-              <span class="hud-dot"></span>
-              <span id="hudPhaseText">1. Door Opens • Camera Enters</span>
-            </div>
-            <button type="button" class="replay-btn" onclick="replayWashCinema()">Replay 3D Intro</button>
-          </div>
-          <div class="cinema-hud-bottom" id="seqBadges">
-            <button type="button" class="seq-badge active" onclick="jumpToPhase(0)">Door Open</button>
-            <button type="button" class="seq-badge" onclick="jumpToPhase(1)">Clothes In</button>
-            <button type="button" class="seq-badge" onclick="jumpToPhase(2)">Surf Added</button>
-            <button type="button" class="seq-badge" onclick="jumpToPhase(3)">Ocean Swirl</button>
-            <button type="button" class="seq-badge" onclick="jumpToPhase(4)">Door Lock &amp; Loop</button>
-          </div>
-        </div>
+  <!-- LIVE WASH STAGE HUD -->
+  <div class="cinema-hud-bar" id="cinemaHudBar">
+    <button type="button" class="hud-pill" onclick="replayWashCinema()">
+      <span class="hud-dot"></span>
+      <span id="hudPhaseText">1. Inside Drum • Clothes Entering</span>
+    </button>
+  </div>
 
-        <div class="hero-copy delayed-rise" id="heroCopyRise">
-          <div class="pill" data-i18n="heroPill">Eboo Laundry • Launching Soon</div>
-          <h1 data-i18n="heroTitle">Deep Ocean-Swirl Wash, Crisp Iron &amp; <span>Transparent Rates</span></h1>
-          <p class="lead" data-i18n="heroLead">
-            Watch the 3D washing cycle come alive—clothes enter from behind, Surf detergent activates, ocean-like blue water swirls through every fiber, and the sealed drum spins smoothly while our complete service details unfold below.
+  <!-- SCROLLING FOREGROUND LAYER -->
+  <main id="top" class="scroll-layer">
+    <!-- Unobstructed Top Window for Full-Screen Inside-Drum Animation -->
+    <div class="hero-window">
+      <button type="button" class="scroll-cue" id="scrollCueBtn" onclick="scrollToDetails()">
+        <span data-i18n="scrollCueText">Explore Eboo Laundry Details ↓</span>
+      </button>
+    </div>
+
+    <!-- RISING TRANSLUCENT LIGHT-BLUE GLASS SHEET (Darkens gradually as you scroll down) -->
+    <div class="glass-sheet" id="glassSheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="container">
+        <!-- Brand Hero Header rising above the spinning background drum -->
+        <div class="brand-rise-head">
+          <div class="pill-blue" data-i18n="heroPill">Eboo Laundry • Coming Soon</div>
+          <h1 data-i18n="heroTitle">Eboo Laundry Brings <span>Total Transparency</span></h1>
+          <p data-i18n="heroLead">
+            From deep ocean-swirl washing inside our 3D drum to doorstep Tag &amp; Tie photo checks and 4-digit OTP delivery—every cloth is tracked with exact app pricing.
           </p>
-          <div class="hero-cta">
-            <a href="#services" class="btn btn-primary" data-i18n="ctaRates">Explore App Pricing</a>
-            <a href="#calculator" class="btn btn-outline-light" data-i18n="ctaEstimate">Try Price Calculator</a>
-          </div>
-          <div class="hero-stats">
-            <div class="stat-card">
+          <div class="stats-3">
+            <div class="stat-glass">
               <strong>₹10 / cloth</strong>
-              <span data-i18n="statStandard">Wash, Iron or Dry Clean</span>
+              <span data-i18n="statStandard">Washing, Iron or Dry Clean</span>
             </div>
-            <div class="stat-card">
+            <div class="stat-glass">
               <strong>₹20 / cloth</strong>
               <span data-i18n="statPremium">All-in-One Premium Trio</span>
             </div>
-            <div class="stat-card">
+            <div class="stat-glass">
               <strong>₹50 Ride</strong>
               <span data-i18n="statRide">Up to 2.5 km (₹20/km after)</span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <div class="delayed-rise" id="detailsFlow">
-    <!-- Flowing Kinetic Marquee Ribbon -->
-    <div class="marquee-wrap" aria-hidden="true">
-      <div class="marquee-track">
-        <span>🫧 Washing ₹10 / Cloth</span>
-        <span>💨 Iron ₹10 / Cloth</span>
-        <span>✨ Dry Cleaning ₹10 / Cloth</span>
-        <span>👑 All-in-One Premium ₹20 / Cloth</span>
-        <span>🛵 Pickup Ride ₹50 (≤2.5 km) / ₹20 per km</span>
-        <span>🏷️ Tag &amp; Tie Photo Check + 4-Digit OTP</span>
-        <span>🫧 Washing ₹10 / Cloth</span>
-        <span>💨 Iron ₹10 / Cloth</span>
-        <span>✨ Dry Cleaning ₹10 / Cloth</span>
-        <span>👑 All-in-One Premium ₹20 / Cloth</span>
-        <span>🛵 Pickup Ride ₹50 (≤2.5 km) / ₹20 per km</span>
-        <span>🏷️ Tag &amp; Tie Photo Check + 4-Digit OTP</span>
-      </div>
-    </div>
-
-    <!-- Trending Continuous 3D Rotating Showcase -->
-    <section class="orbit-showcase" aria-label="3D Rotating Eboo Laundry Services">
-      <div class="container">
-        <div class="section-head" style="margin-bottom:18px;">
-          <div class="eyebrow" style="color:#7dd3fc;">360° Interactive 3D Showcase</div>
-          <h2 style="color:#fff;" data-i18n="orbitTitle">Spin Through Our App Service Tiers</h2>
-          <p style="color:#bfdbfe;" data-i18n="orbitSub">Exact same pricing as our mobile app—hover to pause or drag left &amp; right to rotate</p>
-        </div>
-        <div class="orbit-viewport" id="orbitViewport">
-          <div class="orbit-halo"></div>
-          <div class="orbit-ring" id="orbitRing">
-            <div class="orbit-card">
-              <div>
-                <div style="font-size:1.6rem;margin-bottom:6px;">🧺</div>
-                <h3 style="font-size:1.05rem;">Washing</h3>
-                <span>Fresh wash &amp; clean fold</span>
+        <!-- 360 Rotating 3D Showcase -->
+        <section class="sheet-sec" aria-label="360 Rotating Service Tiers">
+          <div class="section-head">
+            <div class="eyebrow">360° Interactive 3D Tiers</div>
+            <h2 data-i18n="orbitTitle">Spin Through Our App Pricing</h2>
+            <p data-i18n="orbitSub">Drag left or right to spin, or hover to pause on any service tier</p>
+          </div>
+          <div class="orbit-viewport" id="orbitViewport">
+            <div class="orbit-halo"></div>
+            <div class="orbit-ring" id="orbitRing">
+              <div class="orbit-card">
+                <div><div style="font-size:1.5rem;margin-bottom:4px;">🧺</div><h3>Washing</h3><span>Deep Surf wash &amp; fold</span></div>
+                <strong>₹10 / cloth</strong>
               </div>
-              <strong>₹10 / cloth</strong>
-            </div>
-            <div class="orbit-card">
-              <div>
-                <div style="font-size:1.6rem;margin-bottom:6px;">💨</div>
-                <h3 style="font-size:1.05rem;">Iron</h3>
-                <span>Crisp steam pressing</span>
+              <div class="orbit-card">
+                <div><div style="font-size:1.5rem;margin-bottom:4px;">💨</div><h3>Iron</h3><span>Crisp steam pressing</span></div>
+                <strong>₹10 / cloth</strong>
               </div>
-              <strong>₹10 / cloth</strong>
-            </div>
-            <div class="orbit-card">
-              <div>
-                <div style="font-size:1.6rem;margin-bottom:6px;">✨</div>
-                <h3 style="font-size:1.05rem;">Dry Cleaning</h3>
-                <span>Solvent stain &amp; fabric safe care</span>
+              <div class="orbit-card">
+                <div><div style="font-size:1.5rem;margin-bottom:4px;">✨</div><h3>Dry Cleaning</h3><span>Solvent delicate care</span></div>
+                <strong>₹10 / cloth</strong>
               </div>
-              <strong>₹10 / cloth</strong>
-            </div>
-            <div class="orbit-card">
-              <div>
-                <div style="font-size:1.6rem;margin-bottom:6px;">👑</div>
-                <h3 style="font-size:1.05rem;">All-in-One Premium</h3>
-                <span>Washing + Iron + Dry Cleaning</span>
+              <div class="orbit-card">
+                <div><div style="font-size:1.5rem;margin-bottom:4px;">👑</div><h3>All-in-One Trio</h3><span>Wash + Iron + Dry Clean</span></div>
+                <strong>₹20 / cloth</strong>
               </div>
-              <strong>₹20 / cloth</strong>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- Introduction / Why Eboo Laundry -->
-    <section id="intro" class="content-sec bg-white-band">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow" data-i18n="introEyebrow">Project Introduction</div>
-          <h2 data-i18n="introTitle">Built Around Smart Care &amp; Zero-Mixup Accountability</h2>
-          <p data-i18n="introDesc">Eboo Laundry connects Customers, Riders, and Hub Processing in one transparent ecosystem—from per-cloth billing to photo-verified handovers.</p>
-        </div>
-        <div class="intro-grid">
-          <div class="intro-box reveal">
-            <h3 data-i18n="i1t">Same App Pricing Everywhere</h3>
-            <p data-i18n="i1d">Every individual garment costs ₹10 for Washing, Iron, or Dry Cleaning—or ₹20 per cloth for our All-in-One Complete Trio.</p>
+        <!-- Exact App Service Cards -->
+        <section id="services" class="sheet-sec">
+          <div class="section-head">
+            <div class="eyebrow" data-i18n="svcEyebrow">Washing &amp; Cleaning Details</div>
+            <h2 data-i18n="svcTitle">Simple Per-Cloth App Rates</h2>
+            <p data-i18n="svcDesc">Standard individual care at ₹10 per cloth, or complete All-in-One care at ₹20 per cloth.</p>
           </div>
-          <div class="intro-box reveal">
-            <h3 data-i18n="i2t">Tag &amp; Tie Photo Accountability</h3>
-            <p data-i18n="i2d">Before pickup leaves your doorstep, our rider captures Tag &amp; Tie photos and notes ink stains or color-bleed risks for your confirmation.</p>
-          </div>
-          <div class="intro-box reveal">
-            <h3 data-i18n="i3t">Connected App Ecosystem</h3>
-            <p data-i18n="i3d">Our Android Customer &amp; Rider portals sync live GPS pickup routes, garment breakdowns across 17+ fabrics, and 4-digit delivery OTPs.</p>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Services & Exact App Pricing -->
-    <section id="services" class="content-sec">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow" data-i18n="svcEyebrow">Total Washing &amp; Cleaning Details</div>
-          <h2 data-i18n="svcTitle">Transparent Per-Cloth Pricing (Matched to App)</h2>
-          <p data-i18n="svcDesc">Standard individual care at ₹10 per cloth, or complete All-in-One care at ₹20 per cloth.</p>
-        </div>
+          <div class="cards-4">
+            <article class="glass-card reveal">
+              <div>
+                <div class="svc-icon">🧺</div>
+                <h3 data-i18n="s1t">Washing</h3>
+                <p data-i18n="s1d">Fresh deep wash using Surf &amp; fabric-safe detergent, gentle spin, and clean folding.</p>
+              </div>
+              <div class="price-row"><strong>₹10</strong><span data-i18n="perCloth">/ per cloth</span></div>
+            </article>
 
-        <div class="cards-4">
-          <article class="service-card reveal">
-            <div>
-              <div class="svc-icon">🧺</div>
-              <h3 data-i18n="s1t">Washing</h3>
-              <p data-i18n="s1d">Fresh deep wash using Surf &amp; fabric-safe detergent, gentle spin, and clean folding ready for your wardrobe.</p>
+            <article class="glass-card reveal">
+              <div>
+                <div class="svc-icon">💨</div>
+                <h3 data-i18n="s2t">Iron</h3>
+                <p data-i18n="s2d">Crisp steam pressing calibrated for cotton poplin, denim, linen shirts, and trousers.</p>
+              </div>
+              <div class="price-row"><strong>₹10</strong><span data-i18n="perCloth">/ per cloth</span></div>
+            </article>
+
+            <article class="glass-card reveal">
+              <div>
+                <div class="svc-icon">✨</div>
+                <h3 data-i18n="s3t">Dry Cleaning</h3>
+                <p data-i18n="s3d">Solvent stain treatment and fabric-safe care for silk, woolens, velvet, and blazers.</p>
+              </div>
+              <div class="price-row"><strong>₹10</strong><span data-i18n="perCloth">/ per cloth</span></div>
+            </article>
+
+            <article class="glass-card featured reveal">
+              <span class="tag-popular" data-i18n="s4badge">All-in-One</span>
+              <div>
+                <div class="svc-icon">👑</div>
+                <h3 data-i18n="s4t">Premium (All-in-One)</h3>
+                <p data-i18n="s4d">Washing + Iron + Dry Cleaning together in one complete showroom-fresh package.</p>
+              </div>
+              <div class="price-row"><strong>₹20</strong><span data-i18n="perCloth">/ per cloth</span></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Why Eboo Laundry & Delivery Flow -->
+        <section id="delivery" class="sheet-sec">
+          <div class="section-head">
+            <div class="eyebrow" data-i18n="delEyebrow">Doorstep Delivery &amp; Accountability</div>
+            <h2 data-i18n="delTitle">How Pickup, Washing &amp; Delivery Works</h2>
+            <p data-i18n="delDesc">Flat ₹50 rider fare up to 2.5 km (and ₹20/km beyond), live GPS routing, and Tag &amp; Tie photo proof.</p>
+          </div>
+
+          <div class="cards-4">
+            <div class="glass-card reveal">
+              <div>
+                <span class="step-badge" data-i18n="d1b">Step 01 • Select</span>
+                <h3 data-i18n="d1t">Choose Service &amp; Fabrics</h3>
+                <p data-i18n="d1d">Select ₹10 care or ₹20 All-in-One, cloth count, and note stains or color-bleed risk.</p>
+              </div>
             </div>
-            <div class="price-row">
-              <strong>₹10</strong>
-              <span data-i18n="perCloth">/ per cloth</span>
+            <div class="glass-card reveal">
+              <div>
+                <span class="step-badge" data-i18n="d2b">Step 02 • GPS Rider</span>
+                <h3 data-i18n="d2t">Live Pickup Assignment</h3>
+                <p data-i18n="d2d">An active Eboo Rider accepts the pickup with live GPS synced to our Central Hub.</p>
+              </div>
             </div>
-          </article>
-
-          <article class="service-card reveal">
-            <div>
-              <div class="svc-icon">💨</div>
-              <h3 data-i18n="s2t">Iron</h3>
-              <p data-i18n="s2d">Crisp steam pressing calibrated for cotton poplin, denim, linen shirts, trousers, and delicate party wear.</p>
+            <div class="glass-card reveal">
+              <div>
+                <span class="step-badge" data-i18n="d3b">Step 03 • Tag &amp; Tie</span>
+                <h3 data-i18n="d3t">Photo Proof &amp; Confirm</h3>
+                <p data-i18n="d3d">Rider counts clothes, attaches Tag &amp; Tie labels, and sends a verification photo to you.</p>
+              </div>
             </div>
-            <div class="price-row">
-              <strong>₹10</strong>
-              <span data-i18n="perCloth">/ per cloth</span>
+            <div class="glass-card reveal">
+              <div>
+                <span class="step-badge" data-i18n="d4b">Step 04 • Drop OTP</span>
+                <h3 data-i18n="d4t">4-Digit OTP Handover</h3>
+                <p data-i18n="d4d">Clean clothes return to your door and complete handover only after your 4-digit OTP.</p>
+              </div>
             </div>
-          </article>
+          </div>
+        </section>
 
-          <article class="service-card reveal">
-            <div>
-              <div class="svc-icon">✨</div>
-              <h3 data-i18n="s3t">Dry Cleaning</h3>
-              <p data-i18n="s3d">Solvent stain treatment and fabric-safe care tailored for silk, woolens, velvet, blazers, and ethnic outfits.</p>
+        <!-- App Calculator + 17+ Fabrics -->
+        <section id="calculator" class="sheet-sec">
+          <div class="split-2">
+            <div class="glass-card reveal">
+              <h3 style="font-size:1.3rem;margin-bottom:6px;" data-i18n="calcTitle">App Price Breakdown Calculator</h3>
+              <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:16px;" data-i18n="calcSub">Exact mobile app pricing formula (₹50 ride ≤ 2.5 km, ₹20/km beyond).</p>
+
+              <div class="field">
+                <label for="svcSelect" data-i18n="lblSvc">Select Service Tier</label>
+                <select id="svcSelect" onchange="recalc()">
+                  <option value="10">Washing / Iron / Dry Cleaning (₹10 / cloth)</option>
+                  <option value="20">All-in-One Premium Trio (₹20 / cloth)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="clothInput" data-i18n="lblClothes">Number of Clothes</label>
+                <input id="clothInput" type="number" min="1" max="200" value="10" oninput="recalc()" />
+              </div>
+              <div class="field">
+                <label for="distInput" data-i18n="lblDist">Distance from Hub (km)</label>
+                <input id="distInput" type="number" min="0" max="50" step="0.5" value="2" oninput="recalc()" />
+              </div>
+
+              <div class="calc-summary">
+                <div class="calc-line"><span data-i18n="sumWash">Wash / Care Fee</span><strong id="outWash">₹100</strong></div>
+                <div class="calc-line"><span id="delRuleLabel">Rider Pickup &amp; Drop Fare (≤2.5 km flat ₹50)</span><strong id="outDel">₹50</strong></div>
+                <div class="calc-total"><span data-i18n="sumTot">Total App Estimate</span><span id="outTotal">₹150</span></div>
+              </div>
             </div>
-            <div class="price-row">
-              <strong>₹10</strong>
-              <span data-i18n="perCloth">/ per cloth</span>
+
+            <div class="glass-card reveal">
+              <h3 style="font-size:1.3rem;margin-bottom:6px;" data-i18n="fabTitle">17+ Fabric Categories &amp; 13 Languages</h3>
+              <p style="font-size:0.88rem;color:#cbd5e1;" data-i18n="fabSub">Each garment fabric is sorted safely before detergent wash and steam pressing:</p>
+              <div class="chips">
+                <span class="chip">Cotton</span><span class="chip">Denim</span><span class="chip">Polyester / Blend</span>
+                <span class="chip">Linen</span><span class="chip">Jersey Knit</span><span class="chip">Poplin Shirt</span>
+                <span class="chip">Twill Trousers</span><span class="chip">Rayon / Viscose</span><span class="chip">Woolen</span>
+                <span class="chip">Silk</span><span class="chip">Sportswear</span><span class="chip">Fleece / Hoodie</span>
+                <span class="chip">Georgette / Chiffon</span><span class="chip">Velvet</span><span class="chip">Ethnic Cotton-Silk</span>
+                <span class="chip">Party Wear</span><span class="chip">Bed &amp; Bath Linen</span>
+              </div>
+              <div style="margin-top:18px;padding:14px;border-radius:14px;background:rgba(37,99,235,0.28);border:1px solid rgba(147,197,253,0.35);font-size:0.86rem;color:#e0f2fe;">
+                <strong style="display:block;margin-bottom:4px;" data-i18n="langTitle">Voice-Guided App in 13 Languages</strong>
+                <span data-i18n="langDesc">English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Urdu, Arabic, Español &amp; Français.</span>
+              </div>
             </div>
-          </article>
-
-          <article class="service-card featured reveal">
-            <span class="tag-popular" data-i18n="s4badge">Complete Trio</span>
-            <div>
-              <div class="svc-icon">👑</div>
-              <h3 data-i18n="s4t">Premium (All-in-One)</h3>
-              <p data-i18n="s4d">Washing + Iron + Dry Cleaning all together in one complete package for showroom-fresh results.</p>
-            </div>
-            <div class="price-row">
-              <strong>₹20</strong>
-              <span data-i18n="perCloth">/ per cloth</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Doorstep Delivery Details -->
-    <section id="delivery" class="content-sec bg-white-band">
-      <div class="container">
-        <div class="section-head">
-          <div class="eyebrow" data-i18n="delEyebrow">Delivery &amp; Rider Workflow</div>
-          <h2 data-i18n="delTitle">How Doorstep Pickup &amp; Delivery Works</h2>
-          <p data-i18n="delDesc">Flat ₹50 rider fare up to 2.5 km (and ₹20/km beyond 2.5 km), with live GPS sync and Tag &amp; Tie inspection.</p>
-        </div>
-
-        <div class="delivery-figure-bar reveal" aria-hidden="true">
-          <svg class="rider-glide" width="84" height="44" viewBox="0 0 84 44" fill="none">
-            <circle cx="19" cy="33" r="7" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
-            <circle cx="64" cy="33" r="7" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2.5"/>
-            <path d="M19 33h18l11-16h12l6 16" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <rect x="8" y="13" width="18" height="14" rx="4" fill="#2563eb"/>
-            <path d="M12 20h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="52" cy="11" r="4.5" fill="#1d4ed8"/>
-          </svg>
-          <div style="flex:1;height:4px;border-radius:999px;background:repeating-linear-gradient(90deg,#2563eb 0 12px,transparent 12px 22px);"></div>
-          <div class="pulse-node" style="width:40px;height:36px;border-radius:12px;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:800;font-size:0.82rem;">OTP</div>
-        </div>
-
-        <div class="delivery-grid">
-          <div class="step-box reveal">
-            <span class="step-badge" data-i18n="d1b">Step 01 • Select</span>
-            <h3 data-i18n="d1t">Pick Service &amp; Fabrics</h3>
-            <p data-i18n="d1d">Choose Washing, Iron, Dry Cleaning (₹10) or All-in-One (₹20), set cloth count, and mark stain or color-bleed notes.</p>
           </div>
-          <div class="step-box reveal">
-            <span class="step-badge" data-i18n="d2b">Step 02 • Live Rider</span>
-            <h3 data-i18n="d2t">GPS Pickup Assignment</h3>
-            <p data-i18n="d2d">An active Eboo Rider accepts the pickup with live GPS coordinates synced between the Rider App and Central Hub.</p>
-          </div>
-          <div class="step-box reveal">
-            <span class="step-badge" data-i18n="d3b">Step 03 • Tag &amp; Tie</span>
-            <h3 data-i18n="d3t">Photo Proof &amp; Confirm</h3>
-            <p data-i18n="d3d">At your doorstep, the rider counts clothes, attaches Tag &amp; Tie labels, and sends a verification photo for your approval.</p>
-          </div>
-          <div class="step-box reveal">
-            <span class="step-badge" data-i18n="d4b">Step 04 • Drop &amp; OTP</span>
-            <h3 data-i18n="d4t">4-Digit OTP Handover</h3>
-            <p data-i18n="d4d">Clean, pressed clothes return to your door. Handover completes only after entering your unique 4-digit delivery OTP.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- App-Matched Price Calculator + Fabric Showcase -->
-    <section id="calculator" class="content-sec">
-      <div class="container split-2">
-        <div class="calc-card reveal">
-          <h3 style="font-size:1.35rem;margin-bottom:6px;" data-i18n="calcTitle">App Price Breakdown Calculator</h3>
-          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:18px;" data-i18n="calcSub">Calculates wash cost + rider fare using the exact Eboo Laundry app formula (₹50 ride up to 2.5 km, ₹20/km beyond).</p>
-
-          <div class="field">
-            <label for="svcSelect" data-i18n="lblSvc">Select Service Tier</label>
-            <select id="svcSelect" onchange="recalc()">
-              <option value="10">Washing / Iron / Dry Cleaning (₹10 / cloth)</option>
-              <option value="20">All-in-One Premium Trio (₹20 / cloth)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="clothInput" data-i18n="lblClothes">Number of Clothes</label>
-            <input id="clothInput" type="number" min="1" max="200" value="10" oninput="recalc()" />
-          </div>
-
-          <div class="field">
-            <label for="distInput" data-i18n="lblDist">Distance from Hub (km)</label>
-            <input id="distInput" type="number" min="0" max="50" step="0.5" value="2" oninput="recalc()" />
-          </div>
-
-          <div class="calc-summary">
-            <div class="calc-line"><span data-i18n="sumWash">Wash / Care Fee</span><strong id="outWash">₹100</strong></div>
-            <div class="calc-line"><span id="delRuleLabel">Rider Pickup &amp; Drop Fare (≤2.5 km flat ₹50)</span><strong id="outDel">₹50</strong></div>
-            <div class="calc-total"><span data-i18n="sumTot">Total App Estimate</span><span id="outTotal">₹150</span></div>
-          </div>
-        </div>
-
-        <div class="fabric-card reveal">
-          <h3 style="font-size:1.35rem;margin-bottom:6px;" data-i18n="fabTitle">17+ Fabric Categories Supported</h3>
-          <p style="font-size:0.9rem;color:var(--muted);" data-i18n="fabSub">Every garment material is sorted separately for safe detergent, temperature, and steam pressing:</p>
-          <div class="chips">
-            <span class="chip">Cotton</span>
-            <span class="chip">Denim</span>
-            <span class="chip">Polyester / Blend</span>
-            <span class="chip">Linen</span>
-            <span class="chip">T-Shirt / Jersey Knit</span>
-            <span class="chip">Shirt / Poplin</span>
-            <span class="chip">Trousers / Twill</span>
-            <span class="chip">Rayon / Viscose</span>
-            <span class="chip">Woolen</span>
-            <span class="chip">Silk</span>
-            <span class="chip">Nylon / Sportswear</span>
-            <span class="chip">Fleece / Hoodie</span>
-            <span class="chip">Georgette / Chiffon</span>
-            <span class="chip">Velvet</span>
-            <span class="chip">Ethnic Cotton-Silk</span>
-            <span class="chip">Delicate / Party Wear</span>
-            <span class="chip">Bed &amp; Bath Linen</span>
-          </div>
-
-          <div style="margin-top:22px;padding:16px;border-radius:14px;background:var(--brand-soft);color:var(--brand-dark);">
-            <strong style="display:block;margin-bottom:4px;" data-i18n="langTitle">13-Language Voice-Assisted Mobile App</strong>
-            <span style="font-size:0.88rem;" data-i18n="langDesc">Supports English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Urdu, Arabic, Español &amp; Français.</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Animated Coming Soon Showcase (No Booking, No Fake Ratings) -->
-    <section id="coming-soon" class="content-sec" style="padding-top:10px;">
-      <div class="container">
-        <div class="coming-soon-stage reveal">
-          <div class="coming-soon-inner">
-            <div class="coming-pill">
-              <span class="hud-dot"></span>
-              <span data-i18n="csBadge">Coming Soon</span>
-            </div>
-            <h2 style="font-size:clamp(1.9rem,3.6vw,2.7rem);letter-spacing:-0.02em;margin-bottom:12px;" data-i18n="csTitle">
-              Eboo Laundry App &amp; Doorstep Launch — Coming Soon
-            </h2>
-            <p style="max-width:640px;margin:0 auto 24px;color:#cbd5e1;font-size:1rem;" data-i18n="csDesc">
-              We are currently finalizing our smart washing hub, rider tracking network, and 13-language mobile app. Online bookings and customer reviews will go live at launch.
-            </p>
-            <div style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:12px;">
-              <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(147,197,253,0.3);border-radius:14px;padding:12px 18px;">
-                <div style="font-size:0.75rem;color:#93c5fd;font-weight:700;text-transform:uppercase;" data-i18n="projContact">Official Contact Email</div>
+        <!-- Animated Coming Soon Notice (No Booking, No Fake Ratings) -->
+        <section id="coming-soon" class="sheet-sec" style="padding-bottom:16px;">
+          <div class="coming-soon-stage reveal">
+            <div class="coming-soon-inner">
+              <div class="coming-pill">
+                <span class="hud-dot"></span>
+                <span data-i18n="csBadge">Coming Soon</span>
+              </div>
+              <h2 style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin-bottom:10px;" data-i18n="csTitle">
+                Eboo Laundry App &amp; Doorstep Launch — Coming Soon
+              </h2>
+              <p style="max-width:620px;margin:0 auto 22px;color:#cbd5e1;" data-i18n="csDesc">
+                Our smart washing hub, rider tracking network, and 13-language mobile app are gearing up for launch. Online bookings and customer ratings will go live soon.
+              </p>
+              <div style="display:inline-block;background:rgba(255,255,255,0.08);border:1px solid rgba(147,197,253,0.35);border-radius:14px;padding:12px 20px;">
+                <div style="font-size:0.74rem;color:#93c5fd;font-weight:700;text-transform:uppercase;" data-i18n="projContact">Official Contact Email</div>
                 <a href="mailto:laundryservice486@gmail.com" style="font-size:1rem;font-weight:800;color:#ffffff;">laundryservice486@gmail.com</a>
               </div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <footer>
+          <strong>Eboo Laundry</strong> — <span data-i18n="footerTag">Smart Garment Care, ₹10 Standard / ₹20 All-in-One Pricing &amp; OTP-Verified Doorstep Delivery.</span>
+        </footer>
       </div>
-    </section>
     </div>
   </main>
 
-  <footer>
-    <div class="container">
-      <strong>Eboo Laundry</strong> — <span data-i18n="footerTag">Smart Garment Care, ₹10 Standard / ₹20 All-in-One Pricing &amp; OTP-Verified Doorstep Delivery.</span>
-    </div>
-  </footer>
-
   <script>
     // =========================================================================
-    // 1. CINEMATIC 3D CANVAS WASHING SEQUENCE (Door Open -> Fly In ->
-    //    Clothes Drop -> Surf Pour -> Ocean Water Vortex -> Pull Back & Lock ->
-    //    Continuous Background Spin Loop)
+    // 1. PERSISTENT FULL-SCREEN 3D WASHING MACHINE + PROCEDURAL AUDIO ENGINE
+    //    Starts INSIDE drum: Clothes Drop -> Surf Pour -> Ocean Swirl + Pull Back
+    //    -> Door Seals -> Loops continuously as the live background while
+    //    the Translucent Light-Blue Glass Sheet rises & darkens on scroll!
     // =========================================================================
-    (function initWashCinema() {
+    (function initWashExperience() {
       const canvas = document.getElementById("washCinema3D");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const card = document.getElementById("cinemaCard");
       const hudText = document.getElementById("hudPhaseText");
-      const badges = Array.from(document.querySelectorAll("#seqBadges .seq-badge"));
+      const soundBtn = document.getElementById("soundToggleBtn");
+      const glassSheet = document.getElementById("glassSheet");
+      const scrollCue = document.getElementById("scrollCueBtn");
+      const hudBar = document.getElementById("cinemaHudBar");
 
-      let w = 640, h = 410, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Web Audio Procedural SFX (synthesizes realistic wash SFX without external MP3s)
+      let audioCtx = null;
+      let soundEnabled = false;
+      let lastTriggeredPhase = -1;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function makeNoiseBuffer(sec) {
+        const sr = audioCtx.sampleRate;
+        const buf = audioCtx.createBuffer(1, Math.floor(sr * sec), sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+
+      function playPhaseSfx(phase) {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (phase === 0) {
+          // Clothes entering drum (soft air whoosh)
+          const src = audioCtx.createBufferSource();
+          src.buffer = makeNoiseBuffer(1.1);
+          const f = audioCtx.createBiquadFilter();
+          f.type = "bandpass";
+          f.frequency.setValueAtTime(360, now);
+          f.frequency.exponentialRampToValueAtTime(860, now + 0.45);
+          f.frequency.exponentialRampToValueAtTime(240, now + 1.0);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.01, now);
+          g.gain.linearRampToValueAtTime(0.22, now + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+          src.connect(f).connect(g).connect(audioCtx.destination);
+          src.start(now);
+        } else if (phase === 1) {
+          // Surf detergent powder & fizz pour
+          const src = audioCtx.createBufferSource();
+          src.buffer = makeNoiseBuffer(1.5);
+          const f = audioCtx.createBiquadFilter();
+          f.type = "highpass";
+          f.frequency.setValueAtTime(2100, now);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.01, now);
+          g.gain.linearRampToValueAtTime(0.15, now + 0.3);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+          src.connect(f).connect(g).connect(audioCtx.destination);
+          src.start(now);
+        } else if (phase === 2) {
+          // Ocean swirling water vortex inside drum
+          const src = audioCtx.createBufferSource();
+          src.buffer = makeNoiseBuffer(2.6);
+          const f = audioCtx.createBiquadFilter();
+          f.type = "lowpass";
+          f.frequency.setValueAtTime(280, now);
+          f.frequency.linearRampToValueAtTime(820, now + 1.15);
+          f.frequency.linearRampToValueAtTime(320, now + 2.5);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.02, now);
+          g.gain.linearRampToValueAtTime(0.28, now + 0.55);
+          g.gain.exponentialRampToValueAtTime(0.015, now + 2.55);
+          src.connect(f).connect(g).connect(audioCtx.destination);
+          src.start(now);
+        } else if (phase === 3) {
+          // Door latch click & seal lock + gentle spin hum
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(44, now + 0.18);
+          g.gain.setValueAtTime(0.3, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.21);
+        }
+      }
+
+      function updateSoundBtn() {
+        if (soundBtn) soundBtn.textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      }
+
+      window.toggleWashSound = function () {
+        ensureAudio();
+        soundEnabled = !soundEnabled;
+        updateSoundBtn();
+        if (soundEnabled && lastTriggeredPhase >= 0) playPhaseSfx(lastTriggeredPhase);
+      };
+
+      window.addEventListener("pointerdown", () => {
+        if (!soundEnabled) {
+          ensureAudio();
+          soundEnabled = true;
+          updateSoundBtn();
+          if (lastTriggeredPhase >= 0) playPhaseSfx(lastTriggeredPhase);
+        }
+      }, { once: true });
+
+      let w = window.innerWidth || 1280, h = window.innerHeight || 720, dpr = Math.min(window.devicePixelRatio || 1, 2);
       function resize() {
-        const rect = canvas.getBoundingClientRect();
-        w = rect.width || 640;
-        h = rect.height || 410;
+        w = window.innerWidth || 1280;
+        h = window.innerHeight || 720;
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1131,51 +968,81 @@
       resize();
       window.addEventListener("resize", resize);
 
-      // 3D particles for clothes, surf detergent, water drops & ocean bubbles
       const clothes = [
-        { color: "#38bdf8", shade: "#0284c7", angle: 0.4, rad: 44, phase: 0.0 },
-        { color: "#f8fafc", shade: "#cbd5e1", angle: 2.3, rad: 52, phase: 0.12 },
-        { color: "#fb923c", shade: "#ea580c", angle: 4.1, rad: 40, phase: 0.24 },
-        { color: "#60a5fa", shade: "#1d4ed8", angle: 5.2, rad: 48, phase: 0.34 }
+        { color: "#38bdf8", angle: 0.3, rad: 56, phase: 0.0 },
+        { color: "#f8fafc", angle: 2.1, rad: 64, phase: 0.12 },
+        { color: "#fb923c", angle: 3.9, rad: 50, phase: 0.24 },
+        { color: "#60a5fa", angle: 5.1, rad: 58, phase: 0.36 }
       ];
-      const surfParticles = Array.from({ length: 42 }, (_, i) => ({
-        x: (Math.random() - 0.5) * 90,
-        y: -140 - Math.random() * 140,
-        z: 10 + Math.random() * 140,
-        r: 2 + Math.random() * 3.5,
-        speed: 1.5 + Math.random() * 2.2,
-        phase: i * 0.2
+      const surfParticles = Array.from({ length: 56 }, () => ({
+        x: (Math.random() - 0.5) * 110,
+        y: -150 - Math.random() * 140,
+        z: 10 + Math.random() * 150,
+        r: 2.2 + Math.random() * 3.8,
+        speed: 1.4 + Math.random() * 2.2
       }));
-      const waterDrops = Array.from({ length: 64 }, (_, i) => ({
-        a: (i / 64) * Math.PI * 2,
-        r: 22 + (i % 8) * 14,
+      const waterDrops = Array.from({ length: 76 }, (_, i) => ({
+        a: (i / 76) * Math.PI * 2,
+        r: 24 + (i % 9) * 14,
         z: (i * 19) % 240,
         size: 3 + (i % 4) * 2
       }));
 
       let startTime = performance.now();
-      const INTRO_DURATION = 11200; // 11.2s cinematic fly-through, then smooth continuous background spin
+      let sheetRisen = false;
+      const INTRO_DURATION = 9200; // 9.2s inside-drum intro -> door closes -> background loop + rising glass sheet
+
+      function revealGlassSheet() {
+        if (!sheetRisen) {
+          sheetRisen = true;
+          if (glassSheet) glassSheet.classList.add("risen");
+          if (scrollCue) scrollCue.classList.add("visible");
+        }
+      }
+
+      window.scrollToDetails = function () {
+        revealGlassSheet();
+        if (glassSheet) glassSheet.scrollIntoView({ behavior: "smooth" });
+      };
 
       window.replayWashCinema = function () {
+        ensureAudio();
         startTime = performance.now();
-        card.classList.remove("loop-mode");
-      };
-      window.jumpToPhase = function (idx) {
-        const offsets = [0, 2300, 4400, 6600, 9300];
-        startTime = performance.now() - (offsets[idx] || 0);
-        if (idx < 4) card.classList.remove("loop-mode");
+        lastTriggeredPhase = -1;
+        window.scrollTo({ top: 0, behavior: "smooth" });
       };
 
+      // Scroll-driven translucent light-blue -> deep dark gradient & top-return reveal
+      function updateScrollAppearance() {
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(400, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, scrollY / (maxScroll * 0.78)));
+
+        if (scrollY > 40) revealGlassSheet();
+        if (hudBar) hudBar.classList.toggle("faded", scrollY > 180);
+
+        // Smoothly darken the glass overlay from translucent light sky-blue -> ocean blue -> deep midnight dark
+        if (glassSheet) {
+          const topAlpha = (0.24 + progress * 0.56).toFixed(2);
+          const midAlpha = (0.58 + progress * 0.32).toFixed(2);
+          const botAlpha = (0.86 + progress * 0.12).toFixed(2);
+          const rTop = Math.round(147 - progress * 132);
+          const gTop = Math.round(197 - progress * 174);
+          const bTop = Math.round(253 - progress * 215);
+          glassSheet.style.setProperty(
+            "--sheet-bg",
+            `linear-gradient(180deg, rgba(${rTop}, ${gTop}, ${bTop}, ${topAlpha}) 0%, rgba(23, 37, 84, ${midAlpha}) 44%, rgba(2, 6, 23, ${botAlpha}) 100%)`
+          );
+        }
+      }
+      window.addEventListener("scroll", updateScrollAppearance, { passive: true });
+      updateScrollAppearance();
+
       function project(x, y, z, camZ) {
-        const fov = 360;
+        const fov = Math.min(w, h) * 0.72;
         const dz = Math.max(40, z - camZ);
         const s = fov / dz;
         return { x: w / 2 + x * s, y: h / 2 + y * s, s, dz };
-      }
-
-      function drawRoundedRect(x, y, rw, rh, rad) {
-        ctx.beginPath();
-        ctx.roundRect(x, y, rw, rh, rad);
       }
 
       function frame(now) {
@@ -1183,151 +1050,142 @@
         const inIntro = elapsed < INTRO_DURATION;
         const t = inIntro ? elapsed / INTRO_DURATION : 1;
 
-        // Determine camera Z, door angle, clothes fly progress, surf intensity, ocean swirl
-        let camZ = -260;
-        let doorOpen = 0; // 0 = closed, 1 = wide open
+        let camZ = -90;
+        let doorOpen = 1;
         let clothesFly = 0;
         let surfAlpha = 0;
         let waterLevel = 0;
-        let spinAngle = elapsed * 0.0042;
-        let phaseIdx = 4;
+        let spinAngle = elapsed * 0.0045;
+        let phaseIdx = 3;
 
-        if (t < 0.21) {
-          // Phase 0: Door swings open & camera zooms inside drum
-          const p = t / 0.21;
-          const ease = p * p * (3 - 2 * p);
-          doorOpen = Math.min(1, ease * 1.4);
-          camZ = -270 + ease * 175; // zooms from -270 to -95 (inside machine)
-          phaseIdx = 0;
-        } else if (t < 0.40) {
-          // Phase 1: Inside drum -> clothes drop in from behind camera
-          const p = (t - 0.21) / 0.19;
+        if (t < 0.24) {
+          // Phase 0: Camera starts INSIDE metallic drum; clothes fly in from behind
+          const p = t / 0.24;
+          camZ = -90;
           doorOpen = 1;
-          camZ = -95;
           clothesFly = p;
-          phaseIdx = 1;
-        } else if (t < 0.58) {
-          // Phase 2: Surf detergent rains over clothes
-          const p = (t - 0.40) / 0.18;
+          phaseIdx = 0;
+        } else if (t < 0.48) {
+          // Phase 1: Surf / detergent rains onto clothes inside drum
+          const p = (t - 0.24) / 0.24;
+          camZ = -90;
           doorOpen = 1;
-          camZ = -95;
           clothesFly = 1;
           surfAlpha = Math.sin(p * Math.PI);
           waterLevel = p * 0.55;
-          phaseIdx = 2;
-        } else if (t < 0.84) {
-          // Phase 3: Ocean swirling water vortex + camera glides backward
-          const p = (t - 0.58) / 0.26;
+          phaseIdx = 1;
+        } else if (t < 0.80) {
+          // Phase 2: Ocean-style swirling water vortex + camera glides backward out of drum
+          const p = (t - 0.48) / 0.32;
           const ease = p * p * (3 - 2 * p);
           clothesFly = 1;
           waterLevel = 0.55 + ease * 0.45;
-          camZ = -95 - ease * 195; // pulls back to -290
-          doorOpen = Math.max(0, 1 - Math.max(0, (p - 0.45) / 0.45));
+          camZ = -90 - ease * 210; // pulls out to -300
+          doorOpen = Math.max(0, 1 - Math.max(0, (p - 0.38) / 0.45));
           spinAngle = elapsed * (0.0055 + ease * 0.007);
-          phaseIdx = 3;
+          phaseIdx = 2;
         } else {
-          // Phase 4: Door sealed + continuous smooth 3D drum spin loop in background
-          camZ = -295;
+          // Phase 3: Door closed & continuous spinning background loop forever
+          camZ = -305;
           doorOpen = 0;
           clothesFly = 1;
           waterLevel = 1;
-          spinAngle = elapsed * 0.0085;
-          phaseIdx = 4;
-          if (!card.classList.contains("loop-mode")) card.classList.add("loop-mode");
+          spinAngle = elapsed * 0.0082;
+          phaseIdx = 3;
+          revealGlassSheet();
+        }
+
+        if (phaseIdx !== lastTriggeredPhase) {
+          lastTriggeredPhase = phaseIdx;
+          playPhaseSfx(phaseIdx);
         }
 
         const hudLabels = currentLang === "hi"
           ? [
-              "1. दरवाज़ा खुला • कैमरा अंदर जा रहा है",
-              "2. पीछे से कपड़े मशीन में आ रहे हैं",
-              "3. सर्फ़ / डिटर्जेंट कपड़ों पर गिर रहा है",
-              "4. समुंदर जैसा नीला पानी घूमकर कैमरा बाहर आ रहा है",
-              "5. दरवाज़ा बंद • बैकग्राउंड में लगातार धुलाई जारी"
+              "1. कैमरा ड्रम के अंदर • कपड़े आ रहे हैं",
+              "2. सर्फ़ / डिटर्जेंट गिर रहा है",
+              "3. समुंदर जैसा नीला पानी घूमकर कैमरा बाहर आ रहा है",
+              "4. दरवाज़ा बंद • बैकग्राउंड में लगातार धुलाई जारी"
             ]
           : [
-              "1. Door Opens • Camera Enters Drum",
-              "2. Clothes Flying In From Behind",
-              "3. Surf Detergent Activated",
-              "4. Ocean Water Vortex • Camera Pulls Back",
-              "5. Door Sealed • Continuous Wash Loop"
+              "1. Inside Drum • Clothes Entering",
+              "2. Surf Detergent Pouring",
+              "3. Ocean Swirl • Camera Pulling Back",
+              "4. Door Locked • Continuous Wash Loop"
             ];
-        if (hudText.textContent !== hudLabels[phaseIdx]) {
+        if (hudText && hudText.textContent !== hudLabels[phaseIdx]) {
           hudText.textContent = hudLabels[phaseIdx];
-          badges.forEach((b, i) => b.classList.toggle("active", i === phaseIdx));
         }
 
         ctx.clearRect(0, 0, w, h);
 
-        // Deep blue 3D ambient backdrop glow
-        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.5, w * 0.65);
-        bgGrad.addColorStop(0, "rgba(37, 99, 235, 0.42)");
-        bgGrad.addColorStop(0.55, "rgba(15, 23, 42, 0.85)");
+        // Ambient radial deep ocean blue wash glow
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, 25, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        bgGrad.addColorStop(0, "rgba(37, 99, 235, 0.46)");
+        bgGrad.addColorStop(0.55, "rgba(15, 23, 42, 0.88)");
         bgGrad.addColorStop(1, "#020617");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Draw 3D Stainless Drum Tunnel rings (depth z = 30..240)
+        // Draw 3D Stainless Drum Tunnel Rings
         for (let i = 7; i >= 0; i--) {
           const rz = 25 + i * 32;
           const p = project(0, 0, rz, camZ);
-          const radius = 112 * p.s;
+          const radius = 122 * p.s;
           ctx.beginPath();
           ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(96, 165, 250, ${0.14 + (7 - i) * 0.04})`;
-          ctx.lineWidth = Math.max(1.2, 2.6 * p.s);
+          ctx.strokeStyle = `rgba(96, 165, 250, ${0.15 + (7 - i) * 0.04})`;
+          ctx.lineWidth = Math.max(1.2, 2.8 * p.s);
           ctx.stroke();
 
-          // Rotating metallic drum ribs inside tunnel
           for (let k = 0; k < 4; k++) {
             const ang = spinAngle + (k * Math.PI) / 2;
             const px = p.x + Math.cos(ang) * radius * 0.88;
             const py = p.y + Math.sin(ang) * radius * 0.88;
             ctx.beginPath();
-            ctx.arc(px, py, Math.max(1.5, 4 * p.s), 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(191, 219, 254, 0.45)";
+            ctx.arc(px, py, Math.max(1.8, 4.5 * p.s), 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(191, 219, 254, 0.48)";
             ctx.fill();
           }
         }
 
-        // Draw Ocean-Style Swirling Blue Water Vortex inside drum
+        // Draw Ocean Swirling Water Vortex inside drum
         if (waterLevel > 0.02) {
           const back = project(0, 0, 120, camZ);
-          const vortexR = 112 * back.s;
-          const wGrad = ctx.createRadialGradient(back.x, back.y, 6, back.x, back.y, vortexR);
-          wGrad.addColorStop(0, `rgba(125, 211, 252, ${0.32 * waterLevel})`);
-          wGrad.addColorStop(0.55, `rgba(37, 99, 235, ${0.52 * waterLevel})`);
-          wGrad.addColorStop(1, `rgba(14, 165, 233, ${0.15 * waterLevel})`);
+          const vortexR = 122 * back.s;
+          const wGrad = ctx.createRadialGradient(back.x, back.y, 8, back.x, back.y, vortexR);
+          wGrad.addColorStop(0, `rgba(125, 211, 252, ${0.34 * waterLevel})`);
+          wGrad.addColorStop(0.55, `rgba(37, 99, 235, ${0.56 * waterLevel})`);
+          wGrad.addColorStop(1, `rgba(14, 165, 233, ${0.16 * waterLevel})`);
           ctx.beginPath();
           ctx.arc(back.x, back.y, vortexR, 0, Math.PI * 2);
           ctx.fillStyle = wGrad;
           ctx.fill();
 
-          // Spiral wave arms like swirling ocean water
           for (let arm = 0; arm < 3; arm++) {
             ctx.beginPath();
             for (let step = 0; step <= 26; step++) {
               const frac = step / 26;
-              const ang = spinAngle * 1.35 + arm * ((Math.PI * 2) / 3) + frac * Math.PI * 2.2;
-              const rr = frac * 105;
-              const zz = 40 + (1 - frac) * 165;
+              const ang = spinAngle * 1.4 + arm * ((Math.PI * 2) / 3) + frac * Math.PI * 2.2;
+              const rr = frac * 114;
+              const zz = 40 + (1 - frac) * 170;
               const pt = project(Math.cos(ang) * rr, Math.sin(ang) * rr, zz, camZ);
               if (step === 0) ctx.moveTo(pt.x, pt.y);
               else ctx.lineTo(pt.x, pt.y);
             }
-            ctx.strokeStyle = `rgba(186, 230, 253, ${0.68 * waterLevel})`;
-            ctx.lineWidth = 3.2;
+            ctx.strokeStyle = `rgba(186, 230, 253, ${0.72 * waterLevel})`;
+            ctx.lineWidth = 3.6;
             ctx.lineCap = "round";
             ctx.stroke();
           }
 
-          // Floating ocean bubbles
           waterDrops.forEach((d) => {
-            const ang = d.a + spinAngle * 1.1;
+            const ang = d.a + spinAngle * 1.15;
             const pt = project(Math.cos(ang) * d.r, Math.sin(ang) * d.r, d.z, camZ);
             if (pt.dz > 20) {
               ctx.beginPath();
-              ctx.arc(pt.x, pt.y, Math.max(1.2, d.size * pt.s * 0.65), 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(224, 242, 254, ${0.65 * waterLevel})`;
+              ctx.arc(pt.x, pt.y, Math.max(1.4, d.size * pt.s * 0.65), 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(224, 242, 254, ${0.68 * waterLevel})`;
               ctx.fill();
             }
           });
@@ -1341,17 +1199,14 @@
             const zStart = camZ - 35;
             const zTarget = 115 + c.phase * 70;
             const curZ = localP < 1 ? zStart + (zTarget - zStart) * (1 - Math.pow(1 - localP, 2)) : zTarget;
-            const ang = c.angle + (waterLevel > 0.1 ? spinAngle * 1.15 : localP * 1.2);
+            const ang = c.angle + (waterLevel > 0.1 ? spinAngle * 1.2 : localP * 1.4);
             const curR = localP < 1 ? c.rad * localP : c.rad;
-            const cx = Math.cos(ang) * curR;
-            const cy = Math.sin(ang) * curR;
-            const pt = project(cx, cy, curZ, camZ);
+            const pt = project(Math.cos(ang) * curR, Math.sin(ang) * curR, curZ, camZ);
             if (pt.dz > 18) {
               ctx.save();
               ctx.translate(pt.x, pt.y);
               ctx.rotate(ang + 0.5);
-              const sz = 24 * pt.s;
-              // Shirt silhouette
+              const sz = 25 * pt.s;
               ctx.fillStyle = c.color;
               ctx.strokeStyle = "#ffffff";
               ctx.lineWidth = Math.max(1, 1.4 * pt.s);
@@ -1375,30 +1230,29 @@
         // Draw Surf / Detergent Particles falling onto clothes
         if (surfAlpha > 0.02) {
           surfParticles.forEach((sp) => {
-            const dropY = ((sp.y + elapsed * 0.18 * sp.speed) % 240) - 105;
+            const dropY = ((sp.y + elapsed * 0.19 * sp.speed) % 240) - 105;
             const pt = project(sp.x, dropY, sp.z, camZ);
             if (pt.dz > 20) {
               ctx.beginPath();
               ctx.arc(pt.x, pt.y, Math.max(1.5, sp.r * pt.s), 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * surfAlpha})`;
+              ctx.fillStyle = `rgba(255, 255, 255, ${0.88 * surfAlpha})`;
               ctx.fill();
             }
           });
         }
 
-        // Draw 3D Washing Machine Front Chassis & Hinged Glass Door (z = 0)
+        // Draw 3D Washing Machine Front Chassis & Swinging Glass Door (visible as camera exits)
         const front = project(0, 0, 0, camZ);
-        if (front.dz > 25) {
-          const fw = 250 * front.s;
-          const fh = 300 * front.s;
+        if (front.dz > 28) {
+          const fw = 275 * front.s;
+          const fh = 325 * front.s;
           const fx = front.x - fw / 2;
           const fy = front.y - fh / 2;
-          const drumR = 96 * front.s;
+          const drumR = 104 * front.s;
 
-          // Outer 3D chassis frame (with cut-out circular window using evenodd fill!)
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(fx, fy, fw, fh, 24 * front.s);
+          ctx.roundRect(fx, fy, fw, fh, 26 * front.s);
           ctx.arc(front.x, front.y, drumR, 0, Math.PI * 2, true);
           const bodyGrad = ctx.createLinearGradient(fx, fy, fx + fw, fy + fh);
           bodyGrad.addColorStop(0, "#eff6ff");
@@ -1410,28 +1264,21 @@
           ctx.lineWidth = Math.max(1.5, 2.5 * front.s);
           ctx.stroke();
 
-          // Top detergent drawer & LED display
-          drawRoundedRect(fx + fw * 0.1, fy + fh * 0.055, fw * 0.34, fh * 0.08, 6 * front.s);
+          ctx.beginPath();
+          ctx.roundRect(fx + fw * 0.1, fy + fh * 0.055, fw * 0.34, fh * 0.08, 6 * front.s);
           ctx.fillStyle = "#1d4ed8";
           ctx.fill();
-          drawRoundedRect(fx + fw * 0.56, fy + fh * 0.055, fw * 0.34, fh * 0.08, 6 * front.s);
+          ctx.beginPath();
+          ctx.roundRect(fx + fw * 0.56, fy + fh * 0.055, fw * 0.34, fh * 0.08, 6 * front.s);
           ctx.fillStyle = "#0f172a";
           ctx.fill();
-          // Glowing blue status LEDs
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.arc(fx + fw * 0.65, fy + fh * 0.095, 4 * front.s, 0, Math.PI * 2);
-          ctx.arc(fx + fw * 0.74, fy + fh * 0.095, 4 * front.s, 0, Math.PI * 2);
-          ctx.fill();
 
-          // 3D Chrome/Blue Outer Ring
           ctx.beginPath();
           ctx.arc(front.x, front.y, drumR + 5 * front.s, 0, Math.PI * 2);
           ctx.strokeStyle = "#1e40af";
           ctx.lineWidth = Math.max(2, 9 * front.s);
           ctx.stroke();
 
-          // Hinged 3D Glass Door swinging open/shut from left hinge
           const hingeX = front.x - drumR;
           const cosDoor = Math.cos(doorOpen * 1.25);
           ctx.save();
@@ -1439,12 +1286,11 @@
           ctx.scale(Math.max(0.08, cosDoor), 1);
           ctx.beginPath();
           ctx.arc(drumR, 0, drumR, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(147, 197, 253, 0.22)";
+          ctx.fillStyle = "rgba(147, 197, 253, 0.24)";
           ctx.fill();
           ctx.strokeStyle = "#bfdbfe";
           ctx.lineWidth = Math.max(2, 5 * front.s);
           ctx.stroke();
-          // Glass reflection arc
           ctx.beginPath();
           ctx.arc(drumR, 0, drumR * 0.76, -2.35, -1.35);
           ctx.strokeStyle = "rgba(255, 255, 255, 0.68)";
@@ -1452,116 +1298,88 @@
           ctx.lineCap = "round";
           ctx.stroke();
           ctx.restore();
-
           ctx.restore();
         }
 
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
+
+      // Show scroll cue slightly before intro finishes so user can glide up anytime
+      setTimeout(() => { if (scrollCue) scrollCue.classList.add("visible"); }, 2200);
     })();
 
     // =========================================================================
-    // 2. ENGLISH / HINDI LANGUAGE DICTIONARY + APP-MATCHED CALCULATOR
+    // 2. LANGUAGE DICTIONARY + APP-MATCHED CALCULATOR + INTERACTIONS
     // =========================================================================
     const DICT = {
       en: {
-        navIntro: "About",
-        navServices: "App Pricing",
-        navDelivery: "Delivery Flow",
-        navCalc: "Price Calculator",
-        navRates: "Coming Soon",
+        scrollCueText: "Explore Eboo Laundry Details ↓",
         heroPill: "Eboo Laundry • Coming Soon",
-        heroTitle: 'Deep Ocean-Swirl Wash, Crisp Iron &amp; <span>Transparent Rates</span>',
-        heroLead: "Watch the 3D washing cycle come alive—clothes enter from behind, Surf detergent activates, ocean-like blue water swirls through every fiber, and the sealed drum spins smoothly while our complete service details unfold below.",
-        ctaRates: "Explore App Pricing",
-        ctaEstimate: "Try Price Calculator",
-        statStandard: "Wash, Iron or Dry Clean",
+        heroTitle: 'Eboo Laundry Brings <span>Total Transparency</span>',
+        heroLead: "From deep ocean-swirl washing inside our 3D drum to doorstep Tag & Tie photo checks and 4-digit OTP delivery—every cloth is tracked with exact app pricing.",
+        statStandard: "Washing, Iron or Dry Clean",
         statPremium: "All-in-One Premium Trio",
         statRide: "Up to 2.5 km (₹20/km after)",
-        orbitTitle: "Spin Through Our App Service Tiers",
-        orbitSub: "Exact same pricing as our mobile app—hover to pause or drag left & right to rotate",
-        introEyebrow: "Project Introduction",
-        introTitle: "Built Around Smart Care & Zero-Mixup Accountability",
-        introDesc: "Eboo Laundry connects Customers, Riders, and Hub Processing in one transparent ecosystem—from per-cloth billing to photo-verified handovers.",
-        i1t: "Same App Pricing Everywhere",
-        i1d: "Every individual garment costs ₹10 for Washing, Iron, or Dry Cleaning—or ₹20 per cloth for our All-in-One Complete Trio.",
-        i2t: "Tag & Tie Photo Accountability",
-        i2d: "Before pickup leaves your doorstep, our rider captures Tag & Tie photos and notes ink stains or color-bleed risks for your confirmation.",
-        i3t: "Connected App Ecosystem",
-        i3d: "Our Android Customer & Rider portals sync live GPS pickup routes, garment breakdowns across 17+ fabrics, and 4-digit delivery OTPs.",
-        svcEyebrow: "Total Washing & Cleaning Details",
-        svcTitle: "Transparent Per-Cloth Pricing (Matched to App)",
+        orbitTitle: "Spin Through Our App Pricing",
+        orbitSub: "Drag left or right to spin, or hover to pause on any service tier",
+        svcEyebrow: "Washing & Cleaning Details",
+        svcTitle: "Simple Per-Cloth App Rates",
         svcDesc: "Standard individual care at ₹10 per cloth, or complete All-in-One care at ₹20 per cloth.",
         s1t: "Washing",
-        s1d: "Fresh deep wash using Surf & fabric-safe detergent, gentle spin, and clean folding ready for your wardrobe.",
+        s1d: "Fresh deep wash using Surf & fabric-safe detergent, gentle spin, and clean folding.",
         s2t: "Iron",
-        s2d: "Crisp steam pressing calibrated for cotton poplin, denim, linen shirts, trousers, and delicate party wear.",
+        s2d: "Crisp steam pressing calibrated for cotton poplin, denim, linen shirts, and trousers.",
         s3t: "Dry Cleaning",
-        s3d: "Solvent stain treatment and fabric-safe care tailored for silk, woolens, velvet, blazers, and ethnic outfits.",
-        s4badge: "Complete Trio",
+        s3d: "Solvent stain treatment and fabric-safe care for silk, woolens, velvet, and blazers.",
+        s4badge: "All-in-One",
         s4t: "Premium (All-in-One)",
-        s4d: "Washing + Iron + Dry Cleaning all together in one complete package for showroom-fresh results.",
+        s4d: "Washing + Iron + Dry Cleaning together in one complete showroom-fresh package.",
         perCloth: "/ per cloth",
-        delEyebrow: "Delivery & Rider Workflow",
-        delTitle: "How Doorstep Pickup & Delivery Works",
-        delDesc: "Flat ₹50 rider fare up to 2.5 km (and ₹20/km beyond 2.5 km), with live GPS sync and Tag & Tie inspection.",
+        delEyebrow: "Doorstep Delivery & Accountability",
+        delTitle: "How Pickup, Washing & Delivery Works",
+        delDesc: "Flat ₹50 rider fare up to 2.5 km (and ₹20/km beyond), live GPS routing, and Tag & Tie photo proof.",
         d1b: "Step 01 • Select",
-        d1t: "Pick Service & Fabrics",
-        d1d: "Choose Washing, Iron, Dry Cleaning (₹10) or All-in-One (₹20), set cloth count, and mark stain or color-bleed notes.",
-        d2b: "Step 02 • Live Rider",
-        d2t: "GPS Pickup Assignment",
-        d2d: "An active Eboo Rider accepts the pickup with live GPS coordinates synced between the Rider App and Central Hub.",
+        d1t: "Choose Service & Fabrics",
+        d1d: "Select ₹10 care or ₹20 All-in-One, cloth count, and note stains or color-bleed risk.",
+        d2b: "Step 02 • GPS Rider",
+        d2t: "Live Pickup Assignment",
+        d2d: "An active Eboo Rider accepts the pickup with live GPS synced to our Central Hub.",
         d3b: "Step 03 • Tag & Tie",
         d3t: "Photo Proof & Confirm",
-        d3d: "At your doorstep, the rider counts clothes, attaches Tag & Tie labels, and sends a verification photo for your approval.",
-        d4b: "Step 04 • Drop & OTP",
+        d3d: "Rider counts clothes, attaches Tag & Tie labels, and sends a verification photo to you.",
+        d4b: "Step 04 • Drop OTP",
         d4t: "4-Digit OTP Handover",
-        d4d: "Clean, pressed clothes return to your door. Handover completes only after entering your unique 4-digit delivery OTP.",
+        d4d: "Clean clothes return to your door and complete handover only after your 4-digit OTP.",
         calcTitle: "App Price Breakdown Calculator",
-        calcSub: "Calculates wash cost + rider fare using the exact Eboo Laundry app formula (₹50 ride up to 2.5 km, ₹20/km beyond).",
+        calcSub: "Exact mobile app pricing formula (₹50 ride ≤ 2.5 km, ₹20/km beyond).",
         lblSvc: "Select Service Tier",
         lblClothes: "Number of Clothes",
         lblDist: "Distance from Hub (km)",
         sumWash: "Wash / Care Fee",
         sumTot: "Total App Estimate",
-        fabTitle: "17+ Fabric Categories Supported",
-        fabSub: "Every garment material is sorted separately for safe detergent, temperature, and steam pressing:",
-        langTitle: "13-Language Voice-Assisted Mobile App",
-        langDesc: "Supports English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Urdu, Arabic, Español & Français.",
-        projContact: "Official Contact Email",
+        fabTitle: "17+ Fabric Categories & 13 Languages",
+        fabSub: "Each garment fabric is sorted safely before detergent wash and steam pressing:",
+        langTitle: "Voice-Guided App in 13 Languages",
+        langDesc: "English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Punjabi, Urdu, Arabic, Español & Français.",
         csBadge: "Coming Soon",
         csTitle: "Eboo Laundry App & Doorstep Launch — Coming Soon",
-        csDesc: "We are currently finalizing our smart washing hub, rider tracking network, and 13-language mobile app. Online bookings and customer reviews will go live at launch.",
+        csDesc: "Our smart washing hub, rider tracking network, and 13-language mobile app are gearing up for launch. Online bookings and customer ratings will go live soon.",
+        projContact: "Official Contact Email",
         footerTag: "Smart Garment Care, ₹10 Standard / ₹20 All-in-One Pricing & OTP-Verified Doorstep Delivery."
       },
       hi: {
-        navIntro: "परिचय",
-        navServices: "ऐप रेट कार्ड",
-        navDelivery: "डिलीवरी सिस्टम",
-        navCalc: "रेट कैलकुलेटर",
-        navRates: "कमिंग सून",
+        scrollCueText: "ईबू लॉन्ड्री की पूरी डिटेल्स देखें ↓",
         heroPill: "ईबू लॉन्ड्री • जल्द आ रहा है",
-        heroTitle: 'डीप ओशन-स्वirl वॉश, क्रिस्प इस्त्री और <span>ऐप वाले सटीक रेट</span>',
-        heroLead: "देखिए 3D वॉशिंग साइकिल कैसे चलती है—पीछे से कपड़े आते हैं, सर्फ़ घुलता है, समुंदर जैसी नीली लहरें कपड़ों को धोती हैं, और दरवाज़ा बंद होकर लगातार घूमती रहती हैं जबकि नीचे सारी डिटेलिंग खुलती है।",
-        ctaRates: "ऐप प्राइसिंग देखें",
-        ctaEstimate: "कैलकुलेटर चलाएं",
+        heroTitle: 'ईबू लॉन्ड्री लाती है <span>पूरी पारदर्शिता</span>',
+        heroLead: "3D ड्रम में समुंदरी लहरों जैसी धुलाई से लेकर डोरस्टेप Tag & Tie फोटो प्रूफ़ और 4-अंकों के डिलीवरी OTP तक—हर कपड़ा ऐप वाले सटीक रेट पर सुरक्षित रहता है।",
         statStandard: "वॉशिंग, आयरन या ड्राई क्लीन",
         statPremium: "ऑल-इन-वन प्रीमियम सेवा",
         statRide: "2.5 किमी तक ₹50 (आगे ₹20/किमी)",
-        orbitTitle: "360° 3D लॉन्ड्री सेवाएँ घुमाकर देखें",
-        orbitSub: "बिल्कुल मोबाइल ऐप जैसी कीमतें—रोकने के लिए होवर करें या घुमाने के लिए ड्रैग करें",
-        introEyebrow: "प्रोजेक्ट परिचय",
-        introTitle: "स्मार्ट केयर व ज़ीरो-मिक्सअप भरोसे पर आधारित",
-        introDesc: "ईबू लॉन्ड्री कस्टमर, राइडर और हब प्रोसेसिंग को एक पारदर्शी सिस्टम में जोड़ती है—साफ़ प्रति-कपड़ा रेट से लेकर फोटो वेरीफ़ाइड डिलीवरी तक।",
-        i1t: "हर जगह एक जैसी ऐप प्राइसिंग",
-        i1d: "वॉशिंग, आयरन या ड्राई क्लीनिंग ₹10 प्रति कपड़ा—या ऑल-इन-वन प्रीमियम सेवा ₹20 प्रति कपड़ा।",
-        i2t: "Tag & Tie फोटो सबूत",
-        i2d: "पिकअप से पहले राइडर कपड़ों पर टैग लगाकर फोटो अपलोड करता है और दाग व रंग निकलने की नोट्स दर्ज करता है।",
-        i3t: "जुड़ा हुआ ऐप सिस्टम",
-        i3d: "कस्टमर और राइडर ऐप लाइव GPS रूट, 17+ फैब्रिक डिटेल और 4-अंकों के डिलीवरी OTP से जुड़े रहते हैं।",
+        orbitTitle: "360° 3D लॉन्ड्री रेट घुमाकर देखें",
+        orbitSub: "घुमाने के लिए बाएँ-दाएँ ड्रैग करें या रोकने के लिए कर्सर रखें",
         svcEyebrow: "वॉशिंग व क्लीनिंग विवरण",
-        svcTitle: "साफ़ प्रति-कपड़ा कीमतें (ऐप के अनुसार)",
+        svcTitle: "आसान प्रति-कपड़ा ऐप रेट्स",
         svcDesc: "सिंगल सेवा ₹10 प्रति कपड़ा, और ऑल-इन-वन कम्प्लीट सेवा ₹20 प्रति कपड़ा।",
         s1t: "वॉशिंग",
         s1d: "सर्फ़ व फ़ैब्रिक-सेफ़ डिटर्जेंट से ताज़ा धुलाई और साफ फोल्डिंग।",
@@ -1569,18 +1387,18 @@
         s2d: "कॉटन, डेनिम, लिनेन शर्ट व पार्टी कपड़ों के लिए क्रिस्प स्टीम प्रेस।",
         s3t: "ड्राई क्लीनिंग",
         s3d: "सिल्क, ऊनी, वेलवेट और ब्लेज़र के लिए दाग हटाने वाली सुरक्षित केयर।",
-        s4badge: "कम्प्लीट पैक",
+        s4badge: "ऑल-इन-वन",
         s4t: "प्रीमियम (ऑल-इन-वन)",
         s4d: "वॉशिंग + आयरन + ड्राई क्लीनिंग तीनों एक साथ एक ही पैक में।",
         perCloth: "/ प्रति कपड़ा",
-        delEyebrow: "डिलीवरी व राइडर फ्लो",
-        delTitle: "डोरस्टेप पिकअप और डिलीवरी कैसे काम करती है",
+        delEyebrow: "डिलीवरी व भरोसा",
+        delTitle: "पिकअप, धुलाई और डिलीवरी कैसे काम करती है",
         delDesc: "2.5 किमी तक फ्लैट ₹50 राइड शुल्क (आगे ₹20/किमी), लाइव GPS और Tag & Tie जांच के साथ।",
         d1b: "चरण 01 • चयन",
         d1t: "सेवा और फ़ैब्रिक चुनें",
         d1d: "₹10 सिंगल या ₹20 ऑल-इन-वन चुनें, कपड़ों की गिनती और दाग नोट्स डालें।",
-        d2b: "चरण 02 • लाइव राइडर",
-        d2t: "GPS पिकअप असाइनमेंट",
+        d2b: "चरण 02 • GPS राइडर",
+        d2t: "लाइव पिकअप असाइनमेंट",
         d2d: "राइडर ऐप और सेंट्रल हब के बीच लाइव GPS लोकेशन सिंक होकर पिकअप होता है।",
         d3b: "चरण 03 • Tag & Tie",
         d3t: "फोटो प्रूफ़ व कन्फर्म",
@@ -1595,14 +1413,14 @@
         lblDist: "हब से दूरी (किमी)",
         sumWash: "वॉशिंग / केयर शुल्क",
         sumTot: "कुल ऐप अनुमान",
-        fabTitle: "17+ फ़ैब्रिक श्रेणियाँ",
+        fabTitle: "17+ फ़ैब्रिक और 13 भाषाएँ",
         fabSub: "हर कपड़े के मटेरियल के हिसाब से सुरक्षित धुलाई और स्टीम प्रेस तापमान सेट किया जाता है:",
-        langTitle: "13-भाषाओं वाला वॉइस-असिस्टेड मोबाइल ऐप",
+        langTitle: "13-भाषाओं वाला वॉइस-असिस्टेड ऐप",
         langDesc: "अंग्रेज़ी, हिन्दी, मराठी, गुजराती, तमिल, तेलुगु, कन्नड़, बंगाली, पंजाबी, उर्दू, अरबी, स्पैनिश व फ्रेंच।",
-        projContact: "संपर्क ईमेल",
         csBadge: "कमिंग सून (Coming Soon)",
         csTitle: "ईबू लॉन्ड्री ऐप और डोरस्टेप सेवा — जल्द शुरू हो रही है",
         csDesc: "अभी हमारा स्मार्ट वॉशिंग हब, राइडर ट्रैकिंग और 13-भाषाओं वाला मोबाइल ऐप लॉन्च के लिए तैयार हो रहा है। बुकिंग और रेटिंग लॉन्च के साथ लाइव होंगी।",
+        projContact: "संपर्क ईमेल",
         footerTag: "स्मार्ट कपड़ा देखभाल, ₹10 सिंगल / ₹20 ऑल-इन-वन रेट और OTP-वेरीफ़ाइड डोरस्टेप डिलीवरी।"
       }
     };
@@ -1625,7 +1443,6 @@
       const clothes = Math.max(1, Number(document.getElementById("clothInput").value) || 1);
       const dist = Math.max(0, Number(document.getElementById("distInput").value) || 0);
       const wash = clothes * rate;
-      // Exact Mobile App formula from LaundryX-Customer-App: <= 2.5km flat ₹50; else distanceKm * 20
       const del = dist <= 2.5 ? 50 : Math.round(dist * 20);
       const total = wash + del;
 
@@ -1643,30 +1460,16 @@
     }
     recalc();
 
-    // Delayed upward reveal for branding & service details after wash intro begins
-    function unlockDelayedSections() {
-      const heroCopy = document.getElementById("heroCopyRise");
-      const detailsFlow = document.getElementById("detailsFlow");
-      if (heroCopy) heroCopy.classList.add("revealed");
-      if (detailsFlow) detailsFlow.classList.add("revealed");
-    }
-    setTimeout(() => {
-      const heroCopy = document.getElementById("heroCopyRise");
-      if (heroCopy) heroCopy.classList.add("revealed");
-    }, 2400);
-    setTimeout(unlockDelayedSections, 5200);
-    window.addEventListener("scroll", unlockDelayedSections, { once: true, passive: true });
-
-    // Scroll reveal observer
+    // Scroll reveal observer for cards inside glass sheet
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
-          entry.target.style.transitionDelay = `${(idx % 4) * 70}ms`;
+          entry.target.style.transitionDelay = `${(idx % 4) * 65}ms`;
           entry.target.classList.add("in-view");
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.1 });
     document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
 
     // Interactive drag-to-spin on 360 carousel
